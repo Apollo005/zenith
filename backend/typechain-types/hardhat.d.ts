@@ -14,10 +14,19 @@ import * as Contracts from ".";
 declare module "hardhat/types/runtime" {
   interface HardhatEthersHelpers extends HardhatEthersHelpersBase {
     getContractFactory(
+      name: "Counter",
+      signerOrOptions?: ethers.Signer | FactoryOptions
+    ): Promise<Contracts.Counter__factory>;
+    getContractFactory(
       name: "PatientConsent",
       signerOrOptions?: ethers.Signer | FactoryOptions
     ): Promise<Contracts.PatientConsent__factory>;
 
+    getContractAt(
+      name: "Counter",
+      address: string | ethers.Addressable,
+      signer?: ethers.Signer
+    ): Promise<Contracts.Counter>;
     getContractAt(
       name: "PatientConsent",
       address: string | ethers.Addressable,
@@ -25,10 +34,19 @@ declare module "hardhat/types/runtime" {
     ): Promise<Contracts.PatientConsent>;
 
     deployContract(
+      name: "Counter",
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.Counter>;
+    deployContract(
       name: "PatientConsent",
       signerOrOptions?: ethers.Signer | DeployContractOptions
     ): Promise<Contracts.PatientConsent>;
 
+    deployContract(
+      name: "Counter",
+      args: any[],
+      signerOrOptions?: ethers.Signer | DeployContractOptions
+    ): Promise<Contracts.Counter>;
     deployContract(
       name: "PatientConsent",
       args: any[],

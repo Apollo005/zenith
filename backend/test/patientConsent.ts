@@ -1,19 +1,20 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
-import { Contract, Signer } from "ethers";
+import { PatientConsent } from "../typechain-types";
+import { Signer } from "ethers";
 
 describe("PatientConsent Contract", function () {
-    let PatientConsent: any;
-    let consent: Contract;
+    let PatientConsentFactory: any;
+    let consent: PatientConsent;
     let owner: Signer;
     let patient1: Signer;
     let patient2: Signer;
     let healthcare: Signer;
 
     beforeEach(async function () {
-        PatientConsent = await ethers.getContractFactory("PatientConsent");
+        PatientConsentFactory = await ethers.getContractFactory("PatientConsent");
         [owner, patient1, patient2, healthcare] = await ethers.getSigners();
-        consent = await PatientConsent.deploy();
+        consent = await PatientConsentFactory.deploy();
         await consent.waitForDeployment();
     });
 
@@ -26,9 +27,9 @@ describe("PatientConsent Contract", function () {
             expect(await consent.checkConsent(patient2Address)).to.equal(false);
             expect(await consent.consentStatus(patient1Address)).to.equal(false);
             expect(await consent.consentStatus(patient2Address)).to.equal(false);
-        });
+    });
 
-        it("should grant consent to a patient", async function () {
+    it("should grant consent to a patient", async function () {
             const patient1Address = await patient1.getAddress();
             
             await consent.grantConsent(patient1Address);

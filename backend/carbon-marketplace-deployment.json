@@ -1,0 +1,3238 @@
+{
+  "network": "hardhat",
+  "timestamp": "2025-09-06T01:53:48.270Z",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "contracts": {
+    "CarbonCredit": {
+      "address": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+      "name": "Carbon Credit Token",
+      "symbol": "CCT"
+    },
+    "ESGRegistry": {
+      "address": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e"
+    },
+    "CarbonMarketplace": {
+      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "marketplaceFee": "2.5%"
+    }
+  },
+  "abis": {
+    "CarbonCredit": [
+      {
+        "type": "constructor",
+        "stateMutability": "undefined",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "string",
+            "name": "name"
+          },
+          {
+            "type": "string",
+            "name": "symbol"
+          },
+          {
+            "type": "address",
+            "name": "initialOwner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ERC20InsufficientAllowance",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "spender"
+          },
+          {
+            "type": "uint256",
+            "name": "allowance"
+          },
+          {
+            "type": "uint256",
+            "name": "needed"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ERC20InsufficientBalance",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "sender"
+          },
+          {
+            "type": "uint256",
+            "name": "balance"
+          },
+          {
+            "type": "uint256",
+            "name": "needed"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ERC20InvalidApprover",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "approver"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ERC20InvalidReceiver",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "receiver"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ERC20InvalidSender",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "sender"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ERC20InvalidSpender",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "spender"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "EnforcedPause",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "ExpectedPause",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "OwnableInvalidOwner",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "OwnableUnauthorizedAccount",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "Approval",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "owner",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "spender",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "value",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "CreditsIssued",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "to",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "amount",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "CreditsRetired",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "by",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "amount",
+            "indexed": false
+          },
+          {
+            "type": "string",
+            "name": "reason",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "OwnershipTransferred",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "previousOwner",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "newOwner",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "Paused",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ProjectRegistered",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "string",
+            "name": "name",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "totalCredits",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ProjectVerified",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "bool",
+            "name": "verified",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "Transfer",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "from",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "to",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "value",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "Unpaused",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "allowance",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "owner"
+          },
+          {
+            "type": "address",
+            "name": "spender"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "approve",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "spender"
+          },
+          {
+            "type": "uint256",
+            "name": "value"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "balanceOf",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "decimals",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint8",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getCreditsInKg",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_account"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getCreditsInTons",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_account"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getProject",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "string",
+                "name": "projectId"
+              },
+              {
+                "type": "string",
+                "name": "name"
+              },
+              {
+                "type": "string",
+                "name": "location"
+              },
+              {
+                "type": "string",
+                "name": "verificationStandard"
+              },
+              {
+                "type": "string",
+                "name": "projectType"
+              },
+              {
+                "type": "uint256",
+                "name": "totalCredits"
+              },
+              {
+                "type": "uint256",
+                "name": "issuedCredits"
+              },
+              {
+                "type": "bool",
+                "name": "isVerified"
+              },
+              {
+                "type": "uint256",
+                "name": "vintageYear"
+              },
+              {
+                "type": "string",
+                "name": "ipfsHash"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getProjectAvailability",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "issueCredits",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "address",
+            "name": "_to"
+          },
+          {
+            "type": "uint256",
+            "name": "_amount"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "name",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "string",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "nextProjectId",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "owner",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "pause",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "paused",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "projects",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "string",
+            "name": "projectId"
+          },
+          {
+            "type": "string",
+            "name": "name"
+          },
+          {
+            "type": "string",
+            "name": "location"
+          },
+          {
+            "type": "string",
+            "name": "verificationStandard"
+          },
+          {
+            "type": "string",
+            "name": "projectType"
+          },
+          {
+            "type": "uint256",
+            "name": "totalCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "issuedCredits"
+          },
+          {
+            "type": "bool",
+            "name": "isVerified"
+          },
+          {
+            "type": "uint256",
+            "name": "vintageYear"
+          },
+          {
+            "type": "string",
+            "name": "ipfsHash"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "registerProject",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "string",
+            "name": "_projectId"
+          },
+          {
+            "type": "string",
+            "name": "_name"
+          },
+          {
+            "type": "string",
+            "name": "_location"
+          },
+          {
+            "type": "string",
+            "name": "_verificationStandard"
+          },
+          {
+            "type": "string",
+            "name": "_projectType"
+          },
+          {
+            "type": "uint256",
+            "name": "_totalCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "_vintageYear"
+          },
+          {
+            "type": "string",
+            "name": "_ipfsHash"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "renounceOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "retireCredits",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_amount"
+          },
+          {
+            "type": "string",
+            "name": "_reason"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "symbol",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "string",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "tokenProject",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "totalProjectCredits",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "totalSupply",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "transfer",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "to"
+          },
+          {
+            "type": "uint256",
+            "name": "value"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "transferFrom",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "from"
+          },
+          {
+            "type": "address",
+            "name": "to"
+          },
+          {
+            "type": "uint256",
+            "name": "value"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "transferOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "newOwner"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "unpause",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "userCredits",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          },
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "verifyProject",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "bool",
+            "name": "_verified"
+          }
+        ],
+        "outputs": []
+      }
+    ],
+    "ESGRegistry": [
+      {
+        "type": "constructor",
+        "stateMutability": "undefined",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "AccessControlBadConfirmation",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "AccessControlUnauthorizedAccount",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account"
+          },
+          {
+            "type": "bytes32",
+            "name": "neededRole"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "OwnableInvalidOwner",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "OwnableUnauthorizedAccount",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "AuditCompleted",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "auditId",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "bool",
+            "name": "passed",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "CompanyRegistered",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "company",
+            "indexed": true
+          },
+          {
+            "type": "string",
+            "name": "companyName",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ESGMetricsUpdated",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "company",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "overallScore",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "OwnershipTransferred",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "previousOwner",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "newOwner",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ProjectStatusChanged",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "uint8",
+            "name": "newStatus",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ProjectSubmitted",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "developer",
+            "indexed": true
+          },
+          {
+            "type": "string",
+            "name": "projectName",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ProjectVerified",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "verifier",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "verifiedCredits",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RoleAdminChanged",
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role",
+            "indexed": true
+          },
+          {
+            "type": "bytes32",
+            "name": "previousAdminRole",
+            "indexed": true
+          },
+          {
+            "type": "bytes32",
+            "name": "newAdminRole",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RoleGranted",
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "account",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "sender",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RoleRevoked",
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "account",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "sender",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "VerifierAdded",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "verifier",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "AUDITOR_ROLE",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "bytes32",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "DEFAULT_ADMIN_ROLE",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "bytes32",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "VERIFIER_ROLE",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "bytes32",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "addAuditor",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_auditor"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "addVerifier",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_verifier"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "auditRecords",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "auditId"
+          },
+          {
+            "type": "address",
+            "name": "auditor"
+          },
+          {
+            "type": "uint256",
+            "name": "projectId"
+          },
+          {
+            "type": "address",
+            "name": "company"
+          },
+          {
+            "type": "string",
+            "name": "auditType"
+          },
+          {
+            "type": "string",
+            "name": "findings"
+          },
+          {
+            "type": "bool",
+            "name": "passed"
+          },
+          {
+            "type": "uint256",
+            "name": "auditDate"
+          },
+          {
+            "type": "string",
+            "name": "ipfsReportHash"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "carbonProjects",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "projectId"
+          },
+          {
+            "type": "string",
+            "name": "projectName"
+          },
+          {
+            "type": "string",
+            "name": "location"
+          },
+          {
+            "type": "string",
+            "name": "methodology"
+          },
+          {
+            "type": "uint8",
+            "name": "standard"
+          },
+          {
+            "type": "uint8",
+            "name": "status"
+          },
+          {
+            "type": "address",
+            "name": "projectDeveloper"
+          },
+          {
+            "type": "uint256",
+            "name": "estimatedCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "verifiedCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "vintageYear"
+          },
+          {
+            "type": "uint256",
+            "name": "registrationDate"
+          },
+          {
+            "type": "uint256",
+            "name": "verificationDate"
+          },
+          {
+            "type": "string",
+            "name": "ipfsDocumentHash"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "companyAudits",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          },
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "companyESGMetrics",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "environmentalScore"
+          },
+          {
+            "type": "uint256",
+            "name": "socialScore"
+          },
+          {
+            "type": "uint256",
+            "name": "governanceScore"
+          },
+          {
+            "type": "uint256",
+            "name": "overallScore"
+          },
+          {
+            "type": "uint256",
+            "name": "carbonFootprint"
+          },
+          {
+            "type": "uint256",
+            "name": "renewableEnergyUsage"
+          },
+          {
+            "type": "uint256",
+            "name": "wasteReduction"
+          },
+          {
+            "type": "uint256",
+            "name": "waterUsageEfficiency"
+          },
+          {
+            "type": "uint256",
+            "name": "employeeSatisfactionScore"
+          },
+          {
+            "type": "uint256",
+            "name": "diversityIndex"
+          },
+          {
+            "type": "bool",
+            "name": "hasESGPolicy"
+          },
+          {
+            "type": "uint256",
+            "name": "lastUpdated"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "companyProfiles",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "string",
+            "name": "companyName"
+          },
+          {
+            "type": "string",
+            "name": "registrationNumber"
+          },
+          {
+            "type": "string",
+            "name": "industry"
+          },
+          {
+            "type": "uint256",
+            "name": "establishedYear"
+          },
+          {
+            "type": "string",
+            "name": "countryCode"
+          },
+          {
+            "type": "uint256",
+            "name": "employeeCount"
+          },
+          {
+            "type": "uint256",
+            "name": "annualRevenue"
+          },
+          {
+            "type": "string",
+            "name": "esgGoals"
+          },
+          {
+            "type": "uint256",
+            "name": "targetEmissions"
+          },
+          {
+            "type": "uint256",
+            "name": "baselineEmissions"
+          },
+          {
+            "type": "bool",
+            "name": "isVerified"
+          },
+          {
+            "type": "uint256",
+            "name": "lastAuditDate"
+          },
+          {
+            "type": "string",
+            "name": "ipfsDocumentHash"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "companyProjects",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          },
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "createAuditRecord",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "address",
+            "name": "_company"
+          },
+          {
+            "type": "string",
+            "name": "_auditType"
+          },
+          {
+            "type": "string",
+            "name": "_findings"
+          },
+          {
+            "type": "bool",
+            "name": "_passed"
+          },
+          {
+            "type": "string",
+            "name": "_ipfsReportHash"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getAuditRecord",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_auditId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "uint256",
+                "name": "auditId"
+              },
+              {
+                "type": "address",
+                "name": "auditor"
+              },
+              {
+                "type": "uint256",
+                "name": "projectId"
+              },
+              {
+                "type": "address",
+                "name": "company"
+              },
+              {
+                "type": "string",
+                "name": "auditType"
+              },
+              {
+                "type": "string",
+                "name": "findings"
+              },
+              {
+                "type": "bool",
+                "name": "passed"
+              },
+              {
+                "type": "uint256",
+                "name": "auditDate"
+              },
+              {
+                "type": "string",
+                "name": "ipfsReportHash"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getCompanyProfile",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_company"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "string",
+                "name": "companyName"
+              },
+              {
+                "type": "string",
+                "name": "registrationNumber"
+              },
+              {
+                "type": "string",
+                "name": "industry"
+              },
+              {
+                "type": "uint256",
+                "name": "establishedYear"
+              },
+              {
+                "type": "string",
+                "name": "countryCode"
+              },
+              {
+                "type": "uint256",
+                "name": "employeeCount"
+              },
+              {
+                "type": "uint256",
+                "name": "annualRevenue"
+              },
+              {
+                "type": "string",
+                "name": "esgGoals"
+              },
+              {
+                "type": "uint256",
+                "name": "targetEmissions"
+              },
+              {
+                "type": "uint256",
+                "name": "baselineEmissions"
+              },
+              {
+                "type": "bool",
+                "name": "isVerified"
+              },
+              {
+                "type": "uint256",
+                "name": "lastAuditDate"
+              },
+              {
+                "type": "string",
+                "name": "ipfsDocumentHash"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getCompanyProjects",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_company"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256[]",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getESGMetrics",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_company"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "uint256",
+                "name": "environmentalScore"
+              },
+              {
+                "type": "uint256",
+                "name": "socialScore"
+              },
+              {
+                "type": "uint256",
+                "name": "governanceScore"
+              },
+              {
+                "type": "uint256",
+                "name": "overallScore"
+              },
+              {
+                "type": "uint256",
+                "name": "carbonFootprint"
+              },
+              {
+                "type": "uint256",
+                "name": "renewableEnergyUsage"
+              },
+              {
+                "type": "uint256",
+                "name": "wasteReduction"
+              },
+              {
+                "type": "uint256",
+                "name": "waterUsageEfficiency"
+              },
+              {
+                "type": "uint256",
+                "name": "employeeSatisfactionScore"
+              },
+              {
+                "type": "uint256",
+                "name": "diversityIndex"
+              },
+              {
+                "type": "bool",
+                "name": "hasESGPolicy"
+              },
+              {
+                "type": "uint256",
+                "name": "lastUpdated"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getProject",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "uint256",
+                "name": "projectId"
+              },
+              {
+                "type": "string",
+                "name": "projectName"
+              },
+              {
+                "type": "string",
+                "name": "location"
+              },
+              {
+                "type": "string",
+                "name": "methodology"
+              },
+              {
+                "type": "uint8",
+                "name": "standard"
+              },
+              {
+                "type": "uint8",
+                "name": "status"
+              },
+              {
+                "type": "address",
+                "name": "projectDeveloper"
+              },
+              {
+                "type": "uint256",
+                "name": "estimatedCredits"
+              },
+              {
+                "type": "uint256",
+                "name": "verifiedCredits"
+              },
+              {
+                "type": "uint256",
+                "name": "vintageYear"
+              },
+              {
+                "type": "uint256",
+                "name": "registrationDate"
+              },
+              {
+                "type": "uint256",
+                "name": "verificationDate"
+              },
+              {
+                "type": "string",
+                "name": "ipfsDocumentHash"
+              },
+              {
+                "type": "address[]",
+                "name": "verifiers"
+              },
+              {
+                "type": "string[]",
+                "name": "auditTrail"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getRegistryStats",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "totalCompanies"
+          },
+          {
+            "type": "uint256",
+            "name": "totalProjects"
+          },
+          {
+            "type": "uint256",
+            "name": "verifiedProjectsCount"
+          },
+          {
+            "type": "uint256",
+            "name": "totalAudits"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getRoleAdmin",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bytes32",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "grantRole",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role"
+          },
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "hasRole",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role"
+          },
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "isProjectVerified",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "nextAuditId",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "nextProjectId",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "owner",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "registerCompany",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "string",
+            "name": "_companyName"
+          },
+          {
+            "type": "string",
+            "name": "_registrationNumber"
+          },
+          {
+            "type": "string",
+            "name": "_industry"
+          },
+          {
+            "type": "uint256",
+            "name": "_establishedYear"
+          },
+          {
+            "type": "string",
+            "name": "_countryCode"
+          },
+          {
+            "type": "uint256",
+            "name": "_employeeCount"
+          },
+          {
+            "type": "uint256",
+            "name": "_annualRevenue"
+          },
+          {
+            "type": "string",
+            "name": "_esgGoals"
+          },
+          {
+            "type": "uint256",
+            "name": "_targetEmissions"
+          },
+          {
+            "type": "uint256",
+            "name": "_baselineEmissions"
+          },
+          {
+            "type": "string",
+            "name": "_ipfsDocumentHash"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "renounceOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "renounceRole",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role"
+          },
+          {
+            "type": "address",
+            "name": "callerConfirmation"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "revokeRole",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "role"
+          },
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "submitProject",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "string",
+            "name": "_projectName"
+          },
+          {
+            "type": "string",
+            "name": "_location"
+          },
+          {
+            "type": "string",
+            "name": "_methodology"
+          },
+          {
+            "type": "uint8",
+            "name": "_standard"
+          },
+          {
+            "type": "uint256",
+            "name": "_estimatedCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "_vintageYear"
+          },
+          {
+            "type": "string",
+            "name": "_ipfsDocumentHash"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "supportsInterface",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes4",
+            "name": "interfaceId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "totalRegisteredCompanies",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "totalVerifiedProjects",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "transferOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "newOwner"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "updateESGMetrics",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_company"
+          },
+          {
+            "type": "uint256",
+            "name": "_environmentalScore"
+          },
+          {
+            "type": "uint256",
+            "name": "_socialScore"
+          },
+          {
+            "type": "uint256",
+            "name": "_governanceScore"
+          },
+          {
+            "type": "uint256",
+            "name": "_carbonFootprint"
+          },
+          {
+            "type": "uint256",
+            "name": "_renewableEnergyUsage"
+          },
+          {
+            "type": "uint256",
+            "name": "_wasteReduction"
+          },
+          {
+            "type": "uint256",
+            "name": "_waterUsageEfficiency"
+          },
+          {
+            "type": "uint256",
+            "name": "_employeeSatisfactionScore"
+          },
+          {
+            "type": "uint256",
+            "name": "_diversityIndex"
+          },
+          {
+            "type": "bool",
+            "name": "_hasESGPolicy"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "updateProjectStatus",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint8",
+            "name": "_newStatus"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "verifiedProjects",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "verifyProject",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_verifiedCredits"
+          },
+          {
+            "type": "string",
+            "name": "_auditNotes"
+          }
+        ],
+        "outputs": []
+      }
+    ],
+    "CarbonMarketplace": [
+      {
+        "type": "constructor",
+        "stateMutability": "undefined",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_carbonCreditToken"
+          },
+          {
+            "type": "address",
+            "name": "_owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "EnforcedPause",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "ExpectedPause",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "OwnableInvalidOwner",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "OwnableUnauthorizedAccount",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ReentrancyGuardReentrantCall",
+        "inputs": []
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "AuctionCreated",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "auctionId",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "listingId",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "startingPrice",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "endTime",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "AuctionFinalized",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "auctionId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "winner",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "finalPrice",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "BidPlaced",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "auctionId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "bidder",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "bidAmount",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "CreditsPurchased",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "listingId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "buyer",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "seller",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "amount",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "totalPrice",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "FeeUpdated",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "oldFee",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "newFee",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ListingCancelled",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "listingId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "seller",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "ListingCreated",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "listingId",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "seller",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "amount",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "pricePerCredit",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "OwnershipTransferred",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "previousOwner",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "newOwner",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "Paused",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "Unpaused",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "auctionBids",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          },
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "address",
+            "name": "bidder"
+          },
+          {
+            "type": "uint256",
+            "name": "amount"
+          },
+          {
+            "type": "uint256",
+            "name": "timestamp"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "auctions",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "auctionId"
+          },
+          {
+            "type": "uint256",
+            "name": "listingId"
+          },
+          {
+            "type": "address",
+            "name": "seller"
+          },
+          {
+            "type": "uint256",
+            "name": "amount"
+          },
+          {
+            "type": "uint256",
+            "name": "startingPrice"
+          },
+          {
+            "type": "uint256",
+            "name": "currentBid"
+          },
+          {
+            "type": "address",
+            "name": "currentBidder"
+          },
+          {
+            "type": "uint256",
+            "name": "startTime"
+          },
+          {
+            "type": "uint256",
+            "name": "endTime"
+          },
+          {
+            "type": "bool",
+            "name": "isActive"
+          },
+          {
+            "type": "bool",
+            "name": "isFinalized"
+          },
+          {
+            "type": "uint256",
+            "name": "bidIncrement"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "cancelListing",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_listingId"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "carbonCreditToken",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "createAuction",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_amount"
+          },
+          {
+            "type": "uint256",
+            "name": "_startingPrice"
+          },
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_durationHours"
+          },
+          {
+            "type": "uint256",
+            "name": "_bidIncrement"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "createListing",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_amount"
+          },
+          {
+            "type": "uint256",
+            "name": "_pricePerCredit"
+          },
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_durationDays"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "finalizeAuction",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_auctionId"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "getActiveListing",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_listingId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "uint256",
+                "name": "listingId"
+              },
+              {
+                "type": "address",
+                "name": "seller"
+              },
+              {
+                "type": "uint256",
+                "name": "amount"
+              },
+              {
+                "type": "uint256",
+                "name": "pricePerCredit"
+              },
+              {
+                "type": "uint256",
+                "name": "projectId"
+              },
+              {
+                "type": "bool",
+                "name": "isActive"
+              },
+              {
+                "type": "uint256",
+                "name": "createdAt"
+              },
+              {
+                "type": "uint256",
+                "name": "expiresAt"
+              },
+              {
+                "type": "string",
+                "name": "listingType"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getAuction",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_auctionId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple",
+            "name": "",
+            "components": [
+              {
+                "type": "uint256",
+                "name": "auctionId"
+              },
+              {
+                "type": "uint256",
+                "name": "listingId"
+              },
+              {
+                "type": "address",
+                "name": "seller"
+              },
+              {
+                "type": "uint256",
+                "name": "amount"
+              },
+              {
+                "type": "uint256",
+                "name": "startingPrice"
+              },
+              {
+                "type": "uint256",
+                "name": "currentBid"
+              },
+              {
+                "type": "address",
+                "name": "currentBidder"
+              },
+              {
+                "type": "uint256",
+                "name": "startTime"
+              },
+              {
+                "type": "uint256",
+                "name": "endTime"
+              },
+              {
+                "type": "bool",
+                "name": "isActive"
+              },
+              {
+                "type": "bool",
+                "name": "isFinalized"
+              },
+              {
+                "type": "uint256",
+                "name": "bidIncrement"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getAuctionBids",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_auctionId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "tuple[]",
+            "name": "",
+            "components": [
+              {
+                "type": "address",
+                "name": "bidder"
+              },
+              {
+                "type": "uint256",
+                "name": "amount"
+              },
+              {
+                "type": "uint256",
+                "name": "timestamp"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "getMarketplaceStats",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "totalListings"
+          },
+          {
+            "type": "uint256",
+            "name": "totalAuctions"
+          },
+          {
+            "type": "uint256",
+            "name": "totalVolume"
+          },
+          {
+            "type": "uint256",
+            "name": "totalCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "feePercent"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "listings",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "listingId"
+          },
+          {
+            "type": "address",
+            "name": "seller"
+          },
+          {
+            "type": "uint256",
+            "name": "amount"
+          },
+          {
+            "type": "uint256",
+            "name": "pricePerCredit"
+          },
+          {
+            "type": "uint256",
+            "name": "projectId"
+          },
+          {
+            "type": "bool",
+            "name": "isActive"
+          },
+          {
+            "type": "uint256",
+            "name": "createdAt"
+          },
+          {
+            "type": "uint256",
+            "name": "expiresAt"
+          },
+          {
+            "type": "string",
+            "name": "listingType"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "marketplaceFeePercent",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "nextAuctionId",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "nextListingId",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "owner",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "pause",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "paused",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "placeBid",
+        "constant": false,
+        "stateMutability": "payable",
+        "payable": true,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_auctionId"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "purchaseCredits",
+        "constant": false,
+        "stateMutability": "payable",
+        "payable": true,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_listingId"
+          },
+          {
+            "type": "uint256",
+            "name": "_amount"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "renounceOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "totalCreditsTraded",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "totalVolumeTraded",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "transferOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "newOwner"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "unpause",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "updateMarketplaceFee",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_newFeePercent"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "userListings",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          },
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "userPurchases",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          },
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "withdrawFees",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      }
+    ]
+  }
+}

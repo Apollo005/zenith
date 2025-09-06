@@ -48,14 +48,14 @@ async function runMigrations() {
                     [file]
                 );
                 
-                console.log(`✅ Migration ${file} completed successfully`);
+                console.log(`Migration ${file} completed successfully`);
             } catch (error) {
-                console.error(`❌ Migration ${file} failed:`, error.message);
+                console.error(`Migration ${file} failed:`, error.message);
                 throw error;
             }
         }
         
-        console.log('🎉 All migrations completed successfully!');
+        console.log('All migrations completed successfully!');
     } catch (error) {
         console.error('Migration failed:', error);
         process.exit(1);

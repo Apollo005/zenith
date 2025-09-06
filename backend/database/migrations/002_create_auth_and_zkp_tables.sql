@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS zkp_proofs (
     id SERIAL PRIMARY KEY,
     proof_id VARCHAR(255) UNIQUE NOT NULL, -- Unique identifier for the proof
     prover_address VARCHAR(42) REFERENCES user_profiles(address) ON DELETE CASCADE,
-    verifier_address VARCHAR(42), -- Who will verify this proof
+    verifier_address VARCHAR(42), -- Who will verify this proof - pharm or something else
     proof_type VARCHAR(100) NOT NULL, -- Type of ZKP (consent, identity, etc.)
     proof_data JSONB NOT NULL, -- The actual proof data
     public_inputs JSONB, -- Public inputs for verification

@@ -1,19 +1,19 @@
 const express = require('express');
 const { Web3 } = require('web3');
-const axios = require('axios');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
-
 const dotenv = require('dotenv');
+
 dotenv.config();
 
 // Database imports
 const db = require('./database/database');
+const SME = require('./database/models/SME');
+const CarbonProject = require('./database/models/CarbonProject');
+const Marketplace = require('./database/models/Marketplace');
+const ESG = require('./database/models/ESG');
 const User = require('./database/models/User');
-const Consent = require('./database/models/Consent');
-const DataUsage = require('./database/models/DataUsage');
 const Auth = require('./database/models/Auth');
-const ZKP = require('./database/models/ZKP');
 
 // Express.js app
 const app = express();
@@ -23,44 +23,59 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Setup Web3 local node
+// Setup Web3 for blockchain interaction
 const web3 = new Web3(process.env.RPC_URL || 'http://localhost:8545');
-
-// Set default gas limit for transactions
-web3.eth.defaultGasPrice = '20000000000'; // 20 gwei
+web3.eth.defaultGasPrice = '20000000000';
 web3.eth.defaultGas = 6721975;
 
-// PatientConsent smart contract details
+// Load smart contract deployment info
 const fs = require('fs');
 const path = require('path');
 
-// Load deployment info
-const deploymentInfoPath = path.join(__dirname, 'deployment-info.json');
-let contractABI, contractAddress, contract;
+let carbonCreditContract, marketplaceContract, esgRegistryContract;
+let contractAddresses = {};
 
 try {
-    const deploymentInfo = JSON.parse(fs.readFileSync(deploymentInfoPath, 'utf8'));
-    contractABI = deploymentInfo.abi;
-    contractAddress = deploymentInfo.contractAddress;
-    contract = new web3.eth.Contract(contractABI, contractAddress);
+    const deploymentInfo = JSON.parse(fs.readFileSync(
+        path.join(__dirname, 'carbon-marketplace-deployment.json'), 'utf8'
+    ));
+    
+    contractAddresses = {
+        carbonCredit: deploymentInfo.contracts.CarbonCredit.address,
+        marketplace: deploymentInfo.contracts.CarbonMarketplace.address,
+        esgRegistry: deploymentInfo.contracts.ESGRegistry.address
+    };
+
+    // Initialize contract instances
+    carbonCreditContract = new web3.eth.Contract(
+        deploymentInfo.abis.CarbonCredit, 
+        contractAddresses.carbonCredit
+    );
+    marketplaceContract = new web3.eth.Contract(
+        deploymentInfo.abis.CarbonMarketplace, 
+        contractAddresses.marketplace
+    );
+    esgRegistryContract = new web3.eth.Contract(
+        deploymentInfo.abis.ESGRegistry, 
+        contractAddresses.esgRegistry
+    );
+
+    console.log('✅ Smart contracts loaded successfully');
 } catch (error) {
-    console.warn('Contract deployment info not found. Some features may not work.');
-    contractABI = [];
-    contractAddress = null;
-    contract = null;
+    console.warn('⚠️ Smart contract deployment info not found. Some features may not work.');
+    console.warn('Run: npx hardhat run scripts/deploy-carbon-marketplace.js --network localhost');
 }
 
-// Authentication middleware
+// Authentication middleware (reuse from existing system)
 const authenticateToken = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    const token = authHeader && authHeader.split(' ')[1];
 
     if (!token) {
         return res.status(401).json({ error: 'Access token required' });
     }
 
     try {
-        // Try JWT first
         const decoded = await Auth.verifyJWT(token);
         if (decoded) {
             const user = await User.findByAddress(decoded.address);
@@ -70,7 +85,6 @@ const authenticateToken = async (req, res, next) => {
             }
         }
 
-        // Try session token
         const session = await Auth.getSession(token);
         if (session) {
             await Auth.updateSessionAccess(token);
@@ -78,7 +92,6 @@ const authenticateToken = async (req, res, next) => {
             return next();
         }
 
-        // Try API token
         const apiToken = await Auth.verifyAPIToken(token);
         if (apiToken) {
             req.user = apiToken;
@@ -93,7 +106,7 @@ const authenticateToken = async (req, res, next) => {
     }
 };
 
-// optional auth
+// Optional authentication middleware
 const optionalAuth = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -111,30 +124,32 @@ const optionalAuth = async (req, res, next) => {
     next();
 };
 
-// audit logging middleware
-const auditLog = (action, resourceType) => {
+// Activity logging middleware
+const logActivity = (activity_type) => {
     return async (req, res, next) => {
         const originalSend = res.json;
         res.json = function(data) {
-            // Log the action after response
+            // Log activity after response
             setImmediate(async () => {
-                try {
-                    await db.query(`
-                        INSERT INTO audit_logs 
-                        (user_address, action, resource_type, resource_id, ip_address, user_agent, success, new_values)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-                    `, [
-                        req.user ? req.user.address : null,
-                        action,
-                        resourceType,
-                        req.params.patientAddress || req.params.id || null,
-                        req.ip,
-                        req.get('User-Agent'),
-                        res.statusCode < 400,
-                        JSON.stringify(data)
-                    ]);
-                } catch (error) {
-                    console.error('Audit logging error:', error);
+                if (req.user && res.statusCode < 400) {
+                    try {
+                        await db.query(`
+                            INSERT INTO trading_activity_logs 
+                            (user_address, activity_type, project_id, amount, price, details, ip_address, user_agent)
+                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        `, [
+                            req.user.address,
+                            activity_type,
+                            req.body.project_id || req.params.projectId || null,
+                            req.body.amount || null,
+                            req.body.price || req.body.price_per_credit || null,
+                            JSON.stringify({ endpoint: req.path, method: req.method }),
+                            req.ip,
+                            req.get('User-Agent')
+                        ]);
+                    } catch (error) {
+                        console.error('Activity logging error:', error);
+                    }
                 }
             });
             originalSend.call(this, data);
@@ -143,49 +158,73 @@ const auditLog = (action, resourceType) => {
     };
 };
 
-// ==================== HEALTH & INFO ROUTES ====================
+// ============================================================================
+// HEALTH & INFO ROUTES
+// ============================================================================
 
 app.get('/', (req, res) => {
-    res.json({ 
-        message: 'Zenith Patient Consent API', 
-        version: '2.0.0',
+    res.json({
+        message: 'Zenith Carbon Credit Marketplace API',
+        version: '3.0.0',
         timestamp: new Date().toISOString(),
-        features: ['consent_management', 'data_usage_tracking', 'zkp_support', 'user_authentication']
+        features: [
+            'carbon_credit_trading',
+            'esg_compliance_tracking', 
+            'automated_marketplace',
+            'real_time_auctions',
+            'fractional_credits',
+            'sme_focused'
+        ],
+        contracts: contractAddresses
     });
 });
 
 app.get('/health', async (req, res) => {
     try {
-        // Test database connection
         await db.query('SELECT 1');
         
-        res.json({ 
-            status: 'OK', 
-            message: 'Server is healthy',
-            contractDeployed: contract !== null,
-            contractAddress: contractAddress || 'Not deployed',
+        // Check blockchain connectivity
+        let blockchainStatus = 'disconnected';
+        try {
+            await web3.eth.getBlockNumber();
+            blockchainStatus = 'connected';
+        } catch (error) {
+            console.error('Blockchain connection error:', error.message);
+        }
+
+        res.json({
+            status: 'OK',
+            message: 'Carbon Credit Marketplace is healthy',
             database: 'connected',
+            blockchain: blockchainStatus,
+            contracts: {
+                deployed: Object.keys(contractAddresses).length > 0,
+                addresses: contractAddresses
+            },
             timestamp: new Date().toISOString()
         });
     } catch (error) {
         res.status(503).json({
             status: 'ERROR',
             message: 'Database connection failed',
-            contractDeployed: contract !== null,
             database: 'disconnected',
             error: error.message
         });
     }
 });
 
-// ==================== USER AUTHENTICATION ROUTES ====================
+// ============================================================================
+// USER AUTHENTICATION ROUTES (Keep existing system)
+// ============================================================================
 
-// User registration
+// User registration (enhanced for SMEs)
 app.post('/auth/register', async (req, res) => {
     try {
-        const { address, name, email, phone, role, password } = req.body;
+        const { 
+            address, email, password, 
+            company_name, industry, country_code, company_size 
+        } = req.body;
 
-        // Validate required fields
         if (!address || !email || !password) {
             return res.status(400).json({ error: 'Address, email, and password are required' });
         }
@@ -196,16 +235,26 @@ app.post('/auth/register', async (req, res) => {
             return res.status(409).json({ error: 'User already exists' });
         }
 
-        const existingEmail = await User.findByEmail(email);
-        if (existingEmail) {
-            return res.status(409).json({ error: 'Email already registered' });
-        }
-
-        // Create user profile
-        const user = await User.create({ address, name, email, phone, role: role || 'patient' });
-        
-        // Create authentication record
+        // Create user authentication
+        const user = await User.create({ 
+            address, 
+            name: company_name || email, 
+            email, 
+            role: 'company' 
+        });
         await User.createAuth(address, password);
+
+        // Create SME profile if company details provided
+        if (company_name) {
+            await SME.create({
+                company_address: address,
+                company_name,
+                industry,
+                country_code,
+                company_size,
+                contact_email: email
+            });
+        }
 
         // Create session
         const sessionData = await Auth.createSession({
@@ -215,14 +264,14 @@ app.post('/auth/register', async (req, res) => {
         });
 
         res.status(201).json({
-            message: 'User registered successfully',
+            message: 'Company registered successfully',
             user: {
                 address: user.address,
                 name: user.name,
                 email: user.email,
-                role: user.role,
-                created_at: user.created_at
+                role: user.role
             },
+            company_profile_created: !!company_name,
             session_token: sessionData.sessionToken,
             refresh_token: sessionData.refreshToken
         });
@@ -232,7 +281,7 @@ app.post('/auth/register', async (req, res) => {
     }
 });
 
-// User login
+// User login (reuse existing)
 app.post('/auth/login', async (req, res) => {
     try {
         const { address, email, password } = req.body;
@@ -241,29 +290,27 @@ app.post('/auth/login', async (req, res) => {
             return res.status(400).json({ error: 'Address/email and password are required' });
         }
 
-        // Find user
         const user = address ? await User.findByAddress(address) : await User.findByEmail(email);
         if (!user) {
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        // Check if account is locked
         const isLocked = await User.isAccountLocked(user.address);
         if (isLocked) {
-            return res.status(423).json({ error: 'Account temporarily locked. Please try again later.' });
+            return res.status(423).json({ error: 'Account temporarily locked' });
         }
 
-        // Verify password
         const isValid = await User.verifyPassword(user.address, password);
         if (!isValid) {
             await User.incrementLoginAttempts(user.address);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
-        // Reset login attempts on successful login
         await User.resetLoginAttempts(user.address);
 
-        // Create session
+        // Get SME profile if exists
+        const smeProfile = await SME.findByAddress(user.address);
+
         const sessionData = await Auth.createSession({
             user_address: user.address,
             ip_address: req.ip,
@@ -278,6 +325,7 @@ app.post('/auth/login', async (req, res) => {
                 email: user.email,
                 role: user.role
             },
+            sme_profile: smeProfile,
             session_token: sessionData.sessionToken,
             refresh_token: sessionData.refreshToken
         });
@@ -287,569 +335,590 @@ app.post('/auth/login', async (req, res) => {
     }
 });
 
-// Refresh session
-app.post('/auth/refresh', async (req, res) => {
+// ============================================================================
+// SME PROFILE MANAGEMENT
+// ============================================================================
+
+// Create/Update SME profile
+app.post('/sme/profile', authenticateToken, logActivity('profile_update'), async (req, res) => {
     try {
-        const { refresh_token } = req.body;
+        const profileData = {
+            company_address: req.user.address,
+            ...req.body
+        };
 
-        if (!refresh_token) {
-            return res.status(400).json({ error: 'Refresh token required' });
+        const profile = await SME.create(profileData);
+        
+        res.status(201).json({
+            message: 'SME profile created successfully',
+            profile
+        });
+    } catch (error) {
+        console.error('SME profile creation error:', error);
+        res.status(500).json({ error: 'Failed to create SME profile', details: error.message });
+    }
+});
+
+// Get SME profile (with address parameter)
+app.get('/sme/profile/:address', optionalAuth, async (req, res) => {
+    try {
+        const address = req.params.address;
+        const profile = await SME.getPortfolioSummary(address);
+        
+        if (!profile) {
+            return res.status(404).json({ error: 'SME profile not found' });
         }
 
-        const sessionData = await Auth.refreshSession(refresh_token);
-        if (!sessionData) {
-            return res.status(401).json({ error: 'Invalid or expired refresh token' });
+        res.json({ profile });
+    } catch (error) {
+        console.error('SME profile fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch SME profile', details: error.message });
+    }
+});
+
+// Get own SME profile
+app.get('/sme/profile', authenticateToken, async (req, res) => {
+    try {
+        const profile = await SME.getPortfolioSummary(req.user.address);
+        
+        if (!profile) {
+            return res.status(404).json({ error: 'SME profile not found' });
         }
+
+        res.json({ profile });
+    } catch (error) {
+        console.error('SME profile fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch SME profile', details: error.message });
+    }
+});
+
+// Search SMEs
+app.get('/sme/search', async (req, res) => {
+    try {
+        const { q, industry, country_code, company_size, verified, limit = 50, offset = 0 } = req.query;
+        
+        const filters = {
+            industry,
+            country_code,
+            company_size,
+            is_verified: verified === 'true' ? true : verified === 'false' ? false : undefined
+        };
+
+        const smes = q 
+            ? await SME.search(q, filters, parseInt(limit), parseInt(offset))
+            : await SME.getVerified(parseInt(limit), parseInt(offset));
 
         res.json({
-            message: 'Session refreshed',
-            session_token: sessionData.sessionToken,
-            refresh_token: sessionData.refreshToken
+            smes,
+            total: smes.length,
+            query: q,
+            filters
         });
     } catch (error) {
-        console.error('Refresh error:', error);
-        res.status(500).json({ error: 'Session refresh failed', details: error.message });
+        console.error('SME search error:', error);
+        res.status(500).json({ error: 'SME search failed', details: error.message });
     }
 });
 
-// Logout
-app.post('/auth/logout', authenticateToken, async (req, res) => {
+// ============================================================================
+// CARBON PROJECT MANAGEMENT
+// ============================================================================
+
+// Submit new carbon project
+app.post('/projects', authenticateToken, logActivity('project_submission'), async (req, res) => {
     try {
-        const authHeader = req.headers['authorization'];
-        const token = authHeader && authHeader.split(' ')[1];
+        const projectData = {
+            project_developer: req.user.address,
+            ...req.body
+        };
 
-        if (token) {
-            await Auth.invalidateSession(token);
-        }
-
-        res.json({ message: 'Logged out successfully' });
-    } catch (error) {
-        console.error('Logout error:', error);
-        res.status(500).json({ error: 'Logout failed', details: error.message });
-    }
-});
-
-// ==================== USER MANAGEMENT ROUTES ====================
-
-// Get user profile
-app.get('/user/profile', authenticateToken, async (req, res) => {
-    try {
-        const user = await User.findByAddress(req.user.address);
-        if (!user) {
-            return res.status(404).json({ error: 'User not found' });
-        }
-
-        res.json({
-            user: {
-                address: user.address,
-                name: user.name,
-                email: user.email,
-                phone: user.phone,
-                role: user.role,
-                created_at: user.created_at,
-                updated_at: user.updated_at
-            }
-        });
-    } catch (error) {
-        console.error('Profile fetch error:', error);
-        res.status(500).json({ error: 'Failed to fetch profile', details: error.message });
-    }
-});
-
-// Update user profile
-app.put('/user/profile', authenticateToken, async (req, res) => {
-    try {
-        const { name, email, phone } = req.body;
-        const updateData = {};
-
-        if (name) updateData.name = name;
-        if (email) updateData.email = email;
-        if (phone) updateData.phone = phone;
-
-        if (Object.keys(updateData).length === 0) {
-            return res.status(400).json({ error: 'No update data provided' });
-        }
-
-        const updatedUser = await User.update(req.user.address, updateData);
-        if (!updatedUser) {
-            return res.status(404).json({ error: 'User not found' });
-        }
-
-        res.json({
-            message: 'Profile updated successfully',
-            user: {
-                address: updatedUser.address,
-                name: updatedUser.name,
-                email: updatedUser.email,
-                phone: updatedUser.phone,
-                role: updatedUser.role,
-                updated_at: updatedUser.updated_at
-            }
-        });
-    } catch (error) {
-        console.error('Profile update error:', error);
-        res.status(500).json({ error: 'Failed to update profile', details: error.message });
-    }
-});
-
-// ==================== CONSENT MANAGEMENT ROUTES ====================
-
-// Check patient consent (enhanced with database logging)
-app.get('/check-consent/:patientAddress', optionalAuth, auditLog('check_consent', 'consent'), async (req, res) => {
-    const { patientAddress } = req.params;
-
-    if (!contract) {
-        return res.status(503).json({ 
-            error: 'Contract not deployed. Please deploy the contract first.',
-            instruction: 'Run: npx hardhat run scripts/deploy-patient-consent.js'
-        });
-    }
-
-    try {
-        // Check blockchain consent status
-        const consentStatus = await contract.methods.checkConsent(patientAddress).call({
-            gas: 100000
-        });
-
-        // Get consent history from database
-        const consentHistory = await Consent.getConsentHistory(patientAddress, 5);
-        const currentConsent = await Consent.getCurrentConsent(patientAddress);
-
-        // Log data access if user is authenticated
-        if (req.user) {
-            await DataUsage.logDataAccess({
-                patient_address: patientAddress,
-                accessed_by: req.user.address,
-                purpose: 'consent_check',
-                action: 'view',
-                details: 'Checked consent status via API'
+        // Ensure SME profile exists
+        const smeProfile = await SME.findByAddress(req.user.address);
+        if (!smeProfile) {
+            return res.status(400).json({ 
+                error: 'SME profile required to submit projects',
+                action: 'Create SME profile first'
             });
         }
 
-        res.json({ 
-            patient: patientAddress,
-            consent: consentStatus,
-            contractAddress: contractAddress,
-            database_consent: currentConsent,
-            recent_history: consentHistory
-        });
-    } catch (error) {
-        console.error('Error checking consent:', error);
-        res.status(500).json({ error: 'Error checking consent status', details: error.message });
-    }
-});
+        const project = await CarbonProject.create(projectData);
 
-// Grant consent (enhanced with database logging)
-app.post('/grant-consent/:patientAddress', authenticateToken, auditLog('grant_consent', 'consent'), async (req, res) => {
-    const { patientAddress } = req.params;
-    const { consent_scope, consent_purpose, end_time } = req.body;
+        // Also submit to blockchain registry if available
+        if (esgRegistryContract) {
+            try {
+                const accounts = await web3.eth.getAccounts();
+                const tx = await esgRegistryContract.methods.submitProject(
+                    project.project_name,
+                    project.location,
+                    project.methodology,
+                    0, // VCS standard (enum index)
+                    Math.floor(project.estimated_credits),
+                    project.vintage_year,
+                    project.project_documents_hash || ''
+                ).send({
+                    from: accounts[0],
+                    gas: 500000
+                });
 
-    if (!contract) {
-        return res.status(503).json({ 
-            error: 'Contract not deployed. Please deploy the contract first.',
-            instruction: 'Run: npx hardhat run scripts/deploy-patient-consent.js'
-        });
-    }
-
-    try {
-        // Execute blockchain transaction
-        const accounts = await web3.eth.getAccounts();
-        const fromAccount = accounts[0];
-        
-        const result = await contract.methods.grantConsent(patientAddress).send({
-            from: fromAccount,
-            gas: 200000
-        });
-
-        // Record in database
-        await Consent.createConsentRecord({
-            patient_address: patientAddress,
-            granted: true,
-            consent_scope: consent_scope || 'general',
-            consent_purpose: consent_purpose || 'medical_care',
-            granted_by: req.user.address,
-            end_time: end_time ? new Date(end_time) : null
-        });
-
-        // Log the action
-        await DataUsage.logDataAccess({
-            patient_address: patientAddress,
-            accessed_by: req.user.address,
-            purpose: 'consent_management',
-            action: 'grant_consent',
-            details: `Consent granted. TX: ${result.transactionHash}`
-        });
-
-        res.json({ 
-            success: true,
-            patient: patientAddress,
-            transactionHash: result.transactionHash,
-            message: 'Consent granted successfully',
-            granted_by: req.user.address,
-            consent_scope: consent_scope || 'general'
-        });
-    } catch (error) {
-        console.error('Error granting consent:', error);
-        res.status(500).json({ error: 'Error granting consent', details: error.message });
-    }
-});
-
-// Revoke consent (enhanced with database logging)
-app.post('/revoke-consent/:patientAddress', authenticateToken, auditLog('revoke_consent', 'consent'), async (req, res) => {
-    const { patientAddress } = req.params;
-
-    if (!contract) {
-        return res.status(503).json({ 
-            error: 'Contract not deployed. Please deploy the contract first.',
-            instruction: 'Run: npx hardhat run scripts/deploy-patient-consent.js'
-        });
-    }
-
-    try {
-        // Execute blockchain transaction
-        const accounts = await web3.eth.getAccounts();
-        const fromAccount = accounts[0];
-        
-        const result = await contract.methods.revokeConsent(patientAddress).send({
-            from: fromAccount,
-            gas: 100000
-        });
-
-        // Record in database
-        await Consent.revokeConsent(patientAddress, req.user.address);
-
-        // Log the action
-        await DataUsage.logDataAccess({
-            patient_address: patientAddress,
-            accessed_by: req.user.address,
-            purpose: 'consent_management',
-            action: 'revoke_consent',
-            details: `Consent revoked. TX: ${result.transactionHash}`
-        });
-
-        res.json({ 
-            success: true,
-            patient: patientAddress,
-            transactionHash: result.transactionHash,
-            message: 'Consent revoked successfully',
-            revoked_by: req.user.address
-        });
-    } catch (error) {
-        console.error('Error revoking consent:', error);
-        res.status(500).json({ error: 'Error revoking consent', details: error.message });
-    }
-});
-
-// Get consent history
-app.get('/consent-history/:patientAddress', authenticateToken, async (req, res) => {
-    try {
-        const { patientAddress } = req.params;
-        const { limit = 50, offset = 0 } = req.query;
-
-        // Check if user has permission to view this patient's data
-        if (req.user.role !== 'admin' && req.user.address !== patientAddress) {
-            return res.status(403).json({ error: 'Access denied' });
+                console.log('Project submitted to blockchain:', tx.transactionHash);
+            } catch (blockchainError) {
+                console.error('Blockchain submission failed:', blockchainError);
+                // Continue with database-only creation
+            }
         }
-
-        const history = await Consent.getConsentHistory(patientAddress, parseInt(limit), parseInt(offset));
-        
-        res.json({
-            patient: patientAddress,
-            consent_history: history,
-            total_records: history.length
-        });
-    } catch (error) {
-        console.error('Error fetching consent history:', error);
-        res.status(500).json({ error: 'Failed to fetch consent history', details: error.message });
-    }
-});
-
-// ==================== DATA USAGE ROUTES ====================
-
-// Get data usage (enhanced with database integration)
-app.get('/data-usage/:patientAddress', optionalAuth, auditLog('check_data_usage', 'data_usage'), async (req, res) => {
-    const { patientAddress } = req.params;
-
-    if (!contract) {
-        return res.status(503).json({ 
-            error: 'Contract not deployed. Please deploy the contract first.',
-            instruction: 'Run: npx hardhat run scripts/deploy-patient-consent.js'
-        });
-    }
-
-    try {
-        // Get blockchain usage count
-        const usage = await contract.methods.getDataUsage(patientAddress).call({
-            gas: 100000
-        });
-
-        // Get detailed usage from database
-        const detailedUsage = await DataUsage.getUsageByPatient(patientAddress, 20);
-        const totalUsageCount = await DataUsage.getUsageCount(patientAddress);
-
-        // Log this access if user is authenticated
-        if (req.user) {
-            await DataUsage.logDataAccess({
-                patient_address: patientAddress,
-                accessed_by: req.user.address,
-                purpose: 'usage_analytics',
-                action: 'view',
-                details: 'Viewed data usage statistics'
-            });
-        }
-
-        res.json({ 
-            patient: patientAddress,
-            dataUsageCount: usage.toString(),
-            contractAddress: contractAddress,
-            database_usage_count: totalUsageCount,
-            recent_usage: detailedUsage
-        });
-    } catch (error) {
-        console.error('Error getting data usage:', error);
-        res.status(500).json({ error: 'Error getting data usage', details: error.message });
-    }
-});
-
-// Get detailed usage logs
-app.get('/usage-logs/:patientAddress', authenticateToken, async (req, res) => {
-    try {
-        const { patientAddress } = req.params;
-        const { limit = 50, offset = 0 } = req.query;
-
-        // Check permission
-        if (req.user.role !== 'admin' && req.user.address !== patientAddress) {
-            return res.status(403).json({ error: 'Access denied' });
-        }
-
-        const logs = await DataUsage.getUsageByPatient(patientAddress, parseInt(limit), parseInt(offset));
-        
-        res.json({
-            patient: patientAddress,
-            usage_logs: logs,
-            total_records: logs.length
-        });
-    } catch (error) {
-        console.error('Error fetching usage logs:', error);
-        res.status(500).json({ error: 'Failed to fetch usage logs', details: error.message });
-    }
-});
-
-// ==================== ZKP ROUTES ====================
-
-// Create ZKP proof
-app.post('/zkp/create-proof', authenticateToken, async (req, res) => {
-    try {
-        const { verifier_address, proof_type, proof_data, public_inputs, circuit_name, expires_at, metadata } = req.body;
-
-        if (!proof_type || !proof_data) {
-            return res.status(400).json({ error: 'proof_type and proof_data are required' });
-        }
-
-        const proof = await ZKP.createProof({
-            prover_address: req.user.address,
-            verifier_address,
-            proof_type,
-            proof_data,
-            public_inputs,
-            circuit_name,
-            expires_at: expires_at ? new Date(expires_at) : null,
-            metadata
-        });
 
         res.status(201).json({
-            message: 'ZKP proof created successfully',
-            proof: {
-                proof_id: proof.proof_id,
-                proof_type: proof.proof_type,
-                commitment_hash: proof.commitment_hash,
-                status: proof.status,
-                created_at: proof.created_at,
-                expires_at: proof.expires_at
-            }
+            message: 'Carbon project submitted successfully',
+            project
         });
     } catch (error) {
-        console.error('Error creating ZKP proof:', error);
-        res.status(500).json({ error: 'Failed to create ZKP proof', details: error.message });
+        console.error('Project submission error:', error);
+        res.status(500).json({ error: 'Failed to submit project', details: error.message });
     }
 });
 
-// Get ZKP proof
-app.get('/zkp/proof/:proofId', authenticateToken, async (req, res) => {
+// Get project details
+app.get('/projects/:id', async (req, res) => {
     try {
-        const { proofId } = req.params;
-        const proof = await ZKP.getProofById(proofId);
-
-        if (!proof) {
-            return res.status(404).json({ error: 'Proof not found' });
+        const project = await CarbonProject.getProjectWithVerifications(req.params.id);
+        
+        if (!project) {
+            return res.status(404).json({ error: 'Project not found' });
         }
 
-        // Check if user has permission to view this proof
-        if (req.user.role !== 'admin' && 
-            req.user.address !== proof.prover_address && 
-            req.user.address !== proof.verifier_address) {
-            return res.status(403).json({ error: 'Access denied' });
-        }
-
-        res.json({ proof });
+        res.json({ project });
     } catch (error) {
-        console.error('Error fetching ZKP proof:', error);
-        res.status(500).json({ error: 'Failed to fetch ZKP proof', details: error.message });
+        console.error('Project fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch project', details: error.message });
     }
 });
 
-// Verify ZKP proof
-app.post('/zkp/verify/:proofId', authenticateToken, async (req, res) => {
+// Search carbon projects
+app.get('/projects', async (req, res) => {
     try {
-        const { proofId } = req.params;
-        const { verification_result, error_message, verification_method = 'off-chain' } = req.body;
+        const { 
+            q, project_type, verification_standard, country_code, 
+            vintage_year, status, limit = 50, offset = 0 
+        } = req.query;
 
-        const proof = await ZKP.getProofById(proofId);
-        if (!proof) {
-            return res.status(404).json({ error: 'Proof not found' });
-        }
+        const filters = {
+            project_type,
+            verification_standard,
+            country_code,
+            vintage_year: vintage_year ? parseInt(vintage_year) : undefined,
+            status
+        };
 
-        // Check if user has permission to verify this proof
-        if (req.user.role !== 'admin' && req.user.address !== proof.verifier_address) {
-            return res.status(403).json({ error: 'Only the designated verifier can verify this proof' });
-        }
-
-        // Log verification attempt
-        await ZKP.logVerification({
-            proof_id: proofId,
-            verifier_address: req.user.address,
-            verification_result: verification_result === true,
-            error_message,
-            verification_method
-        });
-
-        // Update proof status
-        const newStatus = verification_result ? 'verified' : 'rejected';
-        const updatedProof = await ZKP.updateProofStatus(proofId, newStatus);
+        const projects = q 
+            ? await CarbonProject.search(q, filters, parseInt(limit), parseInt(offset))
+            : await CarbonProject.getByStatus(status || 'verified', parseInt(limit), parseInt(offset));
 
         res.json({
-            message: `Proof ${newStatus} successfully`,
-            proof: updatedProof,
-            verification_result
+            projects,
+            total: projects.length,
+            query: q,
+            filters
         });
     } catch (error) {
-        console.error('Error verifying ZKP proof:', error);
-        res.status(500).json({ error: 'Failed to verify ZKP proof', details: error.message });
+        console.error('Project search error:', error);
+        res.status(500).json({ error: 'Project search failed', details: error.message });
     }
 });
 
-// Get user's ZKP proofs
-app.get('/zkp/my-proofs', authenticateToken, async (req, res) => {
+// Get available credits
+app.get('/projects/available-credits', async (req, res) => {
     try {
-        const { type, limit = 50, offset = 0 } = req.query;
+        const { limit = 50, offset = 0 } = req.query;
+        const projects = await CarbonProject.getAvailableCredits(parseInt(limit), parseInt(offset));
 
-        let proofs;
-        if (type === 'created') {
-            proofs = await ZKP.getProofsByProver(req.user.address, parseInt(limit), parseInt(offset));
-        } else if (type === 'to-verify') {
-            proofs = await ZKP.getProofsByVerifier(req.user.address, parseInt(limit), parseInt(offset));
-        } else {
-            // Get both
-            const created = await ZKP.getProofsByProver(req.user.address, parseInt(limit)/2, parseInt(offset));
-            const toVerify = await ZKP.getProofsByVerifier(req.user.address, parseInt(limit)/2, parseInt(offset));
-            proofs = { created, to_verify: toVerify };
+        res.json({
+            projects,
+            total: projects.length
+        });
+    } catch (error) {
+        console.error('Available credits fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch available credits', details: error.message });
+    }
+});
+
+// ============================================================================
+// MARKETPLACE OPERATIONS
+// ============================================================================
+
+// Get marketplace listings
+app.get('/marketplace/listings', async (req, res) => {
+    try {
+        const { 
+            listing_type, project_type, verification_standard, vintage_year,
+            min_price, max_price, currency, limit = 50, offset = 0 
+        } = req.query;
+
+        const filters = {
+            listing_type,
+            project_type,
+            verification_standard,
+            vintage_year: vintage_year ? parseInt(vintage_year) : undefined,
+            min_price: min_price ? parseFloat(min_price) : undefined,
+            max_price: max_price ? parseFloat(max_price) : undefined,
+            currency
+        };
+
+        const listings = await Marketplace.getActiveListings(filters, parseInt(limit), parseInt(offset));
+
+        res.json({
+            listings,
+            total: listings.length,
+            filters
+        });
+    } catch (error) {
+        console.error('Marketplace listings error:', error);
+        res.status(500).json({ error: 'Failed to fetch listings', details: error.message });
+    }
+});
+
+// Create marketplace listing
+app.post('/marketplace/listings', authenticateToken, logActivity('listing'), async (req, res) => {
+    try {
+        const { project_id, amount, price_per_credit, listing_type, expiry_days } = req.body;
+
+        if (!project_id || !amount || !price_per_credit) {
+            return res.status(400).json({ 
+                error: 'project_id, amount, and price_per_credit are required' 
+            });
         }
 
-        res.json({ proofs });
-    } catch (error) {
-        console.error('Error fetching user proofs:', error);
-        res.status(500).json({ error: 'Failed to fetch proofs', details: error.message });
-    }
-});
-
-// ==================== DASHBOARD & ANALYTICS ROUTES ====================
-
-// Dashboard summary
-app.get('/dashboard/summary', authenticateToken, async (req, res) => {
-    try {
-        let summary = {};
-
-        if (req.user.role === 'admin') {
-            // Admin dashboard
-            const consentStats = await Consent.getConsentStats();
-            const usageStats = await DataUsage.getUsageStats();
-            const zkpStats = await ZKP.getZKPStats();
-            const recentActivity = await DataUsage.getRecentActivity(10);
-
-            summary = {
-                consent_statistics: consentStats,
-                usage_statistics: usageStats,
-                zkp_statistics: zkpStats,
-                recent_activity: recentActivity
-            };
-        } else {
-            // User dashboard
-            const consentHistory = await Consent.getConsentHistory(req.user.address, 5);
-            const usageCount = await DataUsage.getUsageCount(req.user.address);
-            const recentUsage = await DataUsage.getUsageByPatient(req.user.address, 5);
-            const myProofs = await ZKP.getProofsByProver(req.user.address, 5);
-
-            summary = {
-                consent_history: consentHistory,
-                total_usage_count: usageCount,
-                recent_usage: recentUsage,
-                my_proofs: myProofs
-            };
+        // Verify user owns the project or has credits to sell
+        const project = await CarbonProject.findById(project_id);
+        if (!project) {
+            return res.status(404).json({ error: 'Project not found' });
         }
 
-        res.json({ summary });
+        // For now, allow any verified SME to list (in real implementation, check token balance)
+        const smeProfile = await SME.findByAddress(req.user.address);
+        if (!smeProfile?.is_verified) {
+            return res.status(403).json({ error: 'Verified SME profile required' });
+        }
+
+        const listingData = {
+            listing_id: Date.now(), // Temporary ID (should come from smart contract)
+            seller_address: req.user.address,
+            project_id,
+            amount,
+            price_per_credit,
+            listing_type: listing_type || 'fixed',
+            currency: 'ETH',
+            expiry_date: expiry_days ? new Date(Date.now() + expiry_days * 24 * 60 * 60 * 1000) : null
+        };
+
+        const listing = await Marketplace.createListing(listingData);
+
+        res.status(201).json({
+            message: 'Listing created successfully',
+            listing
+        });
     } catch (error) {
-        console.error('Error fetching dashboard summary:', error);
-        res.status(500).json({ error: 'Failed to fetch dashboard summary', details: error.message });
+        console.error('Create listing error:', error);
+        res.status(500).json({ error: 'Failed to create listing', details: error.message });
     }
 });
 
-// ==================== LEGACY ROUTES (for backward compatibility) ====================
-
-// Example: Route to interact with a healthcare API (FHIR)
-app.get('/patient-data/:patientId', authenticateToken, async (req, res) => {
-    const { patientId } = req.params;
-
+// Purchase carbon credits
+app.post('/marketplace/purchase/:listingId', authenticateToken, logActivity('purchase'), async (req, res) => {
     try {
-        // Log data access
-        await DataUsage.logDataAccess({
-            patient_address: patientId,
-            accessed_by: req.user.address,
-            purpose: 'fhir_data_access',
-            action: 'view',
-            details: 'Accessed FHIR patient data'
+        const { listingId } = req.params;
+        const { amount } = req.body;
+
+        const listing = await Marketplace.getListingById(listingId);
+        if (!listing) {
+            return res.status(404).json({ error: 'Listing not found' });
+        }
+
+        if (!listing.is_active) {
+            return res.status(400).json({ error: 'Listing is not active' });
+        }
+
+        if (amount > listing.amount) {
+            return res.status(400).json({ error: 'Insufficient credits available' });
+        }
+
+        const total_price = amount * listing.price_per_credit;
+        const marketplace_fee = total_price * 0.025; // 2.5% fee
+
+        // Record transaction
+        const transaction = await Marketplace.recordTransaction({
+            transaction_hash: `0x${Date.now().toString(16)}`, // Temporary hash
+            listing_id: listing.id,
+            buyer_address: req.user.address,
+            seller_address: listing.seller_address,
+            project_id: listing.project_id,
+            amount,
+            price_per_credit: listing.price_per_credit,
+            total_price,
+            marketplace_fee,
+            transaction_type: 'purchase',
+            status: 'confirmed' // In real implementation, this would be 'pending' until blockchain confirmation
         });
 
-        const response = await axios.get(`https://fhir-server-url/Patient/${patientId}`, {
-            headers: {
-                'Authorization': `Bearer ${process.env.FHIR_API_KEY}`
-            }
+        // Update listing amount
+        const remaining_amount = listing.amount - amount;
+        if (remaining_amount <= 0) {
+            await Marketplace.updateListingStatus(listingId, false);
+        } else {
+            await Marketplace.updateListingAmount(listingId, remaining_amount);
+        }
+
+        res.json({
+            message: 'Purchase completed successfully',
+            transaction,
+            remaining_credits: remaining_amount
         });
-        res.json(response.data);
     } catch (error) {
-        console.error('FHIR API error:', error);
-        res.status(500).json({ error: 'Error fetching patient data' });
+        console.error('Purchase error:', error);
+        res.status(500).json({ error: 'Purchase failed', details: error.message });
     }
 });
 
-// Error handling middleware
+// Get user's trading history
+app.get('/marketplace/history', authenticateToken, async (req, res) => {
+    try {
+        const { limit = 50, offset = 0 } = req.query;
+        const transactions = await Marketplace.getTransactionsByUser(
+            req.user.address, parseInt(limit), parseInt(offset)
+        );
+
+        res.json({
+            transactions,
+            total: transactions.length
+        });
+    } catch (error) {
+        console.error('Trading history error:', error);
+        res.status(500).json({ error: 'Failed to fetch trading history', details: error.message });
+    }
+});
+
+// ============================================================================
+// AUCTION SYSTEM
+// ============================================================================
+
+// Get active auctions
+app.get('/marketplace/auctions', async (req, res) => {
+    try {
+        const { limit = 50, offset = 0 } = req.query;
+        const auctions = await Marketplace.getActiveAuctions(parseInt(limit), parseInt(offset));
+
+        res.json({
+            auctions,
+            total: auctions.length
+        });
+    } catch (error) {
+        console.error('Auctions fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch auctions', details: error.message });
+    }
+});
+
+// Place bid on auction
+app.post('/marketplace/auctions/:auctionId/bid', authenticateToken, logActivity('bid'), async (req, res) => {
+    try {
+        const { auctionId } = req.params;
+        const { bid_amount } = req.body;
+
+        if (!bid_amount || bid_amount <= 0) {
+            return res.status(400).json({ error: 'Valid bid amount required' });
+        }
+
+        const bidData = {
+            auction_id: parseInt(auctionId),
+            bidder_address: req.user.address,
+            bid_amount,
+            bid_hash: `0x${Date.now().toString(16)}` // Temporary hash
+        };
+
+        const result = await Marketplace.placeBid(bidData);
+
+        res.json({
+            message: 'Bid placed successfully',
+            auction: result.auction,
+            bid: result.bid
+        });
+    } catch (error) {
+        console.error('Bid placement error:', error);
+        res.status(500).json({ error: 'Failed to place bid', details: error.message });
+    }
+});
+
+// ============================================================================
+// ESG COMPLIANCE & REPORTING
+// ============================================================================
+
+// Create/Update ESG profile
+app.post('/esg/profile', authenticateToken, async (req, res) => {
+    try {
+        const profileData = {
+            company_address: req.user.address,
+            ...req.body
+        };
+
+        const profile = await ESG.createProfile(profileData);
+
+        res.json({
+            message: 'ESG profile updated successfully',
+            profile
+        });
+    } catch (error) {
+        console.error('ESG profile error:', error);
+        res.status(500).json({ error: 'Failed to update ESG profile', details: error.message });
+    }
+});
+
+// Get ESG profile and metrics (with address parameter)
+app.get('/esg/profile/:address', optionalAuth, async (req, res) => {
+    try {
+        const address = req.params.address;
+
+        const [profile, metrics, progress] = await Promise.all([
+            ESG.getProfile(address),
+            ESG.getLatestMetrics(address),
+            ESG.calculateProgress(address)
+        ]);
+
+        res.json({
+            esg_profile: profile,
+            latest_metrics: metrics,
+            progress
+        });
+    } catch (error) {
+        console.error('ESG profile fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch ESG profile', details: error.message });
+    }
+});
+
+// Get own ESG profile and metrics
+app.get('/esg/profile', authenticateToken, async (req, res) => {
+    try {
+        const [profile, metrics, progress] = await Promise.all([
+            ESG.getProfile(req.user.address),
+            ESG.getLatestMetrics(req.user.address),
+            ESG.calculateProgress(req.user.address)
+        ]);
+
+        res.json({
+            esg_profile: profile,
+            latest_metrics: metrics,
+            progress
+        });
+    } catch (error) {
+        console.error('ESG profile fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch ESG profile', details: error.message });
+    }
+});
+
+// Submit ESG metrics
+app.post('/esg/metrics', authenticateToken, async (req, res) => {
+    try {
+        const metricsData = {
+            company_address: req.user.address,
+            auditor_address: req.user.address, // Self-reported for now
+            ...req.body
+        };
+
+        const metrics = await ESG.recordMetrics(metricsData);
+
+        res.status(201).json({
+            message: 'ESG metrics submitted successfully',
+            metrics
+        });
+    } catch (error) {
+        console.error('ESG metrics submission error:', error);
+        res.status(500).json({ error: 'Failed to submit ESG metrics', details: error.message });
+    }
+});
+
+// Get ESG leaderboard
+app.get('/esg/leaderboard', async (req, res) => {
+    try {
+        const { limit = 50 } = req.query;
+        const leaderboard = await ESG.getESGLeaderboard(parseInt(limit));
+
+        res.json({
+            leaderboard,
+            total: leaderboard.length
+        });
+    } catch (error) {
+        console.error('ESG leaderboard error:', error);
+        res.status(500).json({ error: 'Failed to fetch ESG leaderboard', details: error.message });
+    }
+});
+
+// ============================================================================
+// ANALYTICS & DASHBOARD
+// ============================================================================
+
+// Get marketplace statistics
+app.get('/analytics/marketplace', async (req, res) => {
+    try {
+        const [stats, trends, projectStats] = await Promise.all([
+            Marketplace.getMarketplaceStats(),
+            Marketplace.getPriceTrends(30),
+            CarbonProject.getProjectTypeStats()
+        ]);
+
+        res.json({
+            marketplace_stats: stats,
+            price_trends: trends,
+            project_type_stats: projectStats
+        });
+    } catch (error) {
+        console.error('Analytics error:', error);
+        res.status(500).json({ error: 'Failed to fetch analytics', details: error.message });
+    }
+});
+
+// Get user dashboard data
+app.get('/dashboard', authenticateToken, async (req, res) => {
+    try {
+        const [smeProfile, projects, transactions, esgMetrics] = await Promise.all([
+            SME.getPortfolioSummary(req.user.address),
+            CarbonProject.getByDeveloper(req.user.address, 10),
+            Marketplace.getTransactionsByUser(req.user.address, 10),
+            ESG.getLatestMetrics(req.user.address)
+        ]);
+
+        res.json({
+            sme_profile: smeProfile,
+            my_projects: projects,
+            recent_transactions: transactions,
+            esg_metrics: esgMetrics
+        });
+    } catch (error) {
+        console.error('Dashboard error:', error);
+        res.status(500).json({ error: 'Failed to fetch dashboard data', details: error.message });
+    }
+});
+
+// ============================================================================
+// ERROR HANDLING & 404
+// ============================================================================
+
 app.use((error, req, res, next) => {
     console.error('Unhandled error:', error);
-    res.status(500).json({ 
-        error: 'Internal server error', 
+    res.status(500).json({
+        error: 'Internal server error',
         message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
     });
 });
 
-// 404 handler
 app.use((req, res) => {
     res.status(404).json({ error: 'Endpoint not found' });
 });
 
-// Start the server
+// ============================================================================
+// START SERVER
+// ============================================================================
+
 app.listen(port, async () => {
-    console.log(`🚀 Zenith API Server running on port ${port}`);
-    console.log(`📊 Features: Consent Management, Data Usage Tracking, ZKP Support, User Authentication`);
+    console.log(`🌱 Zenith Carbon Credit Marketplace API running on port ${port}`);
+    console.log(`🔗 Blockchain: ${web3.eth.currentProvider.host}`);
+    console.log(`📊 Features: Automated Trading, ESG Compliance, Real-time Auctions`);
     
     // Test database connection
     try {
@@ -866,6 +935,8 @@ app.listen(port, async () => {
     } catch (error) {
         console.error('❌ Migration failed:', error.message);
     }
+
+    console.log('\n🚀 Carbon Credit Marketplace is ready for SME trading!');
 });
 
 module.exports = app;

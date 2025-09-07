@@ -60,9 +60,9 @@ try {
         contractAddresses.esgRegistry
     );
 
-    console.log('✅ Smart contracts loaded successfully');
+    console.log('Smart contracts loaded successfully');
 } catch (error) {
-    console.warn('⚠️ Smart contract deployment info not found. Some features may not work.');
+    console.warn('Smart contract deployment info not found. Some features may not work.');
     console.warn('Run: npx hardhat run scripts/deploy-carbon-marketplace.js --network localhost');
 }
 
@@ -163,7 +163,7 @@ const logActivity = (activity_type) => {
 // ============================================================================
 
 app.get('/', (req, res) => {
-    res.json({
+    res.json({ 
         message: 'Zenith Carbon Credit Marketplace API',
         version: '3.0.0',
         timestamp: new Date().toISOString(),
@@ -317,7 +317,7 @@ app.post('/auth/login', async (req, res) => {
             user_agent: req.get('User-Agent')
         });
 
-        res.json({
+        res.json({ 
             message: 'Login successful',
             user: {
                 address: user.address,
@@ -446,7 +446,7 @@ app.post('/projects', authenticateToken, logActivity('project_submission'), asyn
         // Also submit to blockchain registry if available
         if (esgRegistryContract) {
             try {
-                const accounts = await web3.eth.getAccounts();
+        const accounts = await web3.eth.getAccounts();
                 const tx = await esgRegistryContract.methods.submitProject(
                     project.project_name,
                     project.location,
@@ -565,7 +565,7 @@ app.get('/marketplace/listings', async (req, res) => {
 
         const listings = await Marketplace.getActiveListings(filters, parseInt(limit), parseInt(offset));
 
-        res.json({
+        res.json({ 
             listings,
             total: listings.length,
             filters
@@ -801,7 +801,7 @@ app.get('/esg/profile', authenticateToken, async (req, res) => {
             ESG.calculateProgress(req.user.address)
         ]);
 
-        res.json({
+        res.json({ 
             esg_profile: profile,
             latest_metrics: metrics,
             progress
@@ -839,7 +839,7 @@ app.get('/esg/leaderboard', async (req, res) => {
         const { limit = 50 } = req.query;
         const leaderboard = await ESG.getESGLeaderboard(parseInt(limit));
 
-        res.json({
+        res.json({ 
             leaderboard,
             total: leaderboard.length
         });
@@ -916,16 +916,16 @@ app.use((req, res) => {
 // ============================================================================
 
 app.listen(port, async () => {
-    console.log(`🌱 Zenith Carbon Credit Marketplace API running on port ${port}`);
-    console.log(`🔗 Blockchain: ${web3.eth.currentProvider.host}`);
-    console.log(`📊 Features: Automated Trading, ESG Compliance, Real-time Auctions`);
+    console.log(`Zenith Carbon Credit Marketplace API running on port ${port}`);
+    console.log(`Blockchain: ${web3.eth.currentProvider.host}`);
+    console.log(`Features: Automated Trading, ESG Compliance, Real-time Auctions`);
     
     // Test database connection
     try {
         await db.query('SELECT 1');
-        console.log('✅ Database connected successfully');
+        console.log('Database connected successfully');
     } catch (error) {
-        console.error('❌ Database connection failed:', error.message);
+        console.error('Database connection failed:', error.message);
     }
     
     // Run database migrations
@@ -933,10 +933,10 @@ app.listen(port, async () => {
         const { runMigrations } = require('./database/migrate');
         await runMigrations();
     } catch (error) {
-        console.error('❌ Migration failed:', error.message);
+        console.error('Migration failed:', error.message);
     }
 
-    console.log('\n🚀 Carbon Credit Marketplace is ready for SME trading!');
+    console.log('\nCarbon Credit Marketplace is ready for SME trading!');
 });
 
 module.exports = app;

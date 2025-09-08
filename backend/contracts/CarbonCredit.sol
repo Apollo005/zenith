@@ -162,3 +162,4 @@ contract CarbonCredit is ERC20, Ownable, Pausable {
         return balanceOf(_account) / 1e15;
     }
 }
+

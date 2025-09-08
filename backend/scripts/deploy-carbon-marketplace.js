@@ -44,6 +44,18 @@ async function main() {
     const carbonMarketplaceAddress = await carbonMarketplace.getAddress();
     console.log("✅ CarbonMarketplace deployed to:", carbonMarketplaceAddress);
 
+    // 4. Deploy CarbonRegistryOracle
+    console.log("\n4️⃣ Deploying Carbon Registry Oracle...");
+    const CarbonRegistryOracle = await ethers.getContractFactory("CarbonRegistryOracle");
+    const carbonRegistryOracle = await CarbonRegistryOracle.deploy(
+        carbonCreditAddress,  // carbon credit token address
+        esgRegistryAddress,   // ESG registry address
+        deployer.address      // owner
+    );
+    await carbonRegistryOracle.waitForDeployment();
+    const carbonRegistryOracleAddress = await carbonRegistryOracle.getAddress();
+    console.log("✅ CarbonRegistryOracle deployed to:", carbonRegistryOracleAddress);
+
     // Save deployment information
     const deploymentInfo = {
         network: "hardhat",
@@ -61,12 +73,17 @@ async function main() {
             CarbonMarketplace: {
                 address: carbonMarketplaceAddress,
                 marketplaceFee: "2.5%"
+            },
+            CarbonRegistryOracle: {
+                address: carbonRegistryOracleAddress,
+                supportedRegistries: ["VCS", "Gold Standard", "CDM", "CAR", "California Compliance"]
             }
         },
         abis: {
             CarbonCredit: CarbonCredit.interface.fragments.map(f => f.format('json')).map(f => JSON.parse(f)),
             ESGRegistry: ESGRegistry.interface.fragments.map(f => f.format('json')).map(f => JSON.parse(f)),
-            CarbonMarketplace: CarbonMarketplace.interface.fragments.map(f => f.format('json')).map(f => JSON.parse(f))
+            CarbonMarketplace: CarbonMarketplace.interface.fragments.map(f => f.format('json')).map(f => JSON.parse(f)),
+            CarbonRegistryOracle: CarbonRegistryOracle.interface.fragments.map(f => f.format('json')).map(f => JSON.parse(f))
         }
     };
 
@@ -151,6 +168,33 @@ async function main() {
         const stats = await carbonMarketplace.getMarketplaceStats();
         console.log(`✅ Marketplace stats: ${stats[0]} listings, ${stats[1]} auctions`);
 
+        // Test 7: Setup Oracle integration
+        console.log("\n5️⃣ Setting up Oracle integration...");
+        
+        // Authorize deployer as oracle (for testing)
+        await carbonRegistryOracle.authorizeOracle(deployer.address);
+        console.log("✅ Deployer authorized as oracle");
+
+        // Set up a mock registry signer (in production, this would be the actual registry's signing key)
+        await carbonRegistryOracle.setRegistrySigner(0, deployer.address); // VCS = 0
+        console.log("✅ Mock VCS registry signer configured");
+
+        // Create a registry record linking project to external VCS registry
+        await carbonRegistryOracle.createRegistryRecord(
+            1, // project ID
+            "VCS-1001-2024-SOLAR-CA", // external VCS ID
+            0, // VCS registry type
+            "Solar Farm Project Alpha",
+            ethers.parseUnits("500", 18), // 500 tons total in external registry
+            "https://registry.verra.org/api/v1/projects/VCS-1001-2024-SOLAR-CA",
+            ethers.keccak256(ethers.toUtf8Bytes("VCS_ATTESTATION_HASH_PLACEHOLDER"))
+        );
+        console.log("✅ Project linked to external VCS registry");
+
+        // Test credit issuance validation against external registry
+        const canIssue = await carbonRegistryOracle.canIssueCredits(1, ethers.parseUnits("50", 18));
+        console.log(`✅ Can issue 50 more tons: ${canIssue}`);
+
     } catch (error) {
         console.error("❌ Error during testing:", error.message);
     }
@@ -161,6 +205,7 @@ async function main() {
     console.log(`🪙 CarbonCredit Token: ${carbonCreditAddress}`);
     console.log(`📋 ESG Registry: ${esgRegistryAddress}`);
     console.log(`🏪 Carbon Marketplace: ${carbonMarketplaceAddress}`);
+    console.log(`🔗 Registry Oracle: ${carbonRegistryOracleAddress}`);
     console.log(`👤 Owner/Deployer: ${deployer.address}`);
     
     console.log("\n🚀 Ready for carbon credit trading!");

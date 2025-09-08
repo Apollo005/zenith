@@ -117,3 +117,4 @@ class Consent {
 }
 
 module.exports = Consent;
+

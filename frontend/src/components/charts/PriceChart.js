@@ -100,3 +100,4 @@ const PriceChart = ({ data }) => {
 };
 
 export default PriceChart;
+

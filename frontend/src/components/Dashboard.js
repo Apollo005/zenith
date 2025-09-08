@@ -5,28 +5,21 @@ import {
   TrendingUp, 
   DollarSign, 
   Users, 
-  BarChart3, 
-  Globe,
-  Zap,
-  Award,
-  Clock,
   RefreshCw,
   LogOut,
   User,
-  Store,
   Briefcase,
   Shield,
-  Home,
   Settings,
   ChevronDown,
-  Coins
+  Coins,
+  Home,
+  Store,
+  BarChart3,
+  Globe
 } from 'lucide-react';
 import PriceChart from './charts/PriceChart';
-import VolumeChart from './charts/VolumeChart';
-import ESGChart from './charts/ESGChart';
-import MarketplaceListing from './MarketplaceListing';
-import PortfolioOverview from './PortfolioOverview';
-import RealTimeMetrics from './RealTimeMetrics';
+import TopHoldings from './TopHoldings';
 import Marketplace from './Marketplace';
 import TradingMarketplace from './TradingMarketplace';
 import ImpactTracker from './ImpactTracker';
@@ -34,7 +27,7 @@ import Portfolio from './Portfolio';
 import ESGTracking from './ESGTracking';
 import Analytics from './Analytics';
 import { generateSampleData } from '../utils/sampleData';
-import { formatCurrency, formatNumber, formatLargeNumber, formatPercentage } from '../utils/formatNumbers';
+import { formatCurrency, formatNumber, formatLargeNumber } from '../utils/formatNumbers';
 
 const Dashboard = ({ user, onLogout }) => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -102,7 +95,7 @@ const Dashboard = ({ user, onLogout }) => {
         { id: 'esg', label: 'ESG Tracking', icon: Shield },
         { id: 'analytics', label: 'Analytics', icon: BarChart3 }
       ]
-    }
+    },
   ];
 
   // Unified Header Component
@@ -151,11 +144,10 @@ const Dashboard = ({ user, onLogout }) => {
           padding: '0.5rem 0.75rem'
         }}>
           <Coins size={16} style={{ color: '#2d7c2d' }} />
-          <span style={{
+          <span className="crypto-number" style={{
             fontSize: '0.9rem',
             fontWeight: '600',
-            color: '#ffffff',
-            fontFamily: 'Orbitron, monospace'
+            color: '#ffffff'
           }}>
             {formatTokenAmount(data?.portfolio?.summary?.totalCredits || 0)}
           </span>
@@ -193,7 +185,7 @@ const Dashboard = ({ user, onLogout }) => {
                   gap: '0.75rem',
                   width: '100%',
                   padding: '0.75rem 1rem',
-                  background: activeSection === item.id ? 'linear-gradient(135deg, #2d7c2d 0%, #1e5a1e 100%)' : 'transparent',
+                  background: activeSection === item.id ? 'rgba(100, 100, 110, 0.2)' : 'transparent',
                   border: 'none',
                   borderRadius: '8px',
                   color: activeSection === item.id ? '#ffffff' : '#b0b0b0',
@@ -442,6 +434,7 @@ const Dashboard = ({ user, onLogout }) => {
     );
   }
 
+
   // Default overview section (compact dashboard)
   return (
     <div className="dashboard" style={{ display: 'flex' }}>
@@ -478,11 +471,10 @@ const Dashboard = ({ user, onLogout }) => {
             textAlign: 'center'
           }}>
             <TrendingUp size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.4rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.25rem'
             }}>
               {formatCurrency(data.marketStats.totalVolume, 0)}
@@ -503,11 +495,10 @@ const Dashboard = ({ user, onLogout }) => {
             textAlign: 'center'
           }}>
             <Leaf size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.4rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.25rem'
             }}>
               {formatLargeNumber(data.marketStats.totalCredits, 1)}
@@ -528,11 +519,10 @@ const Dashboard = ({ user, onLogout }) => {
             textAlign: 'center'
           }}>
             <DollarSign size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.4rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.25rem'
             }}>
               {formatCurrency(data.marketStats.avgPrice)}
@@ -553,11 +543,10 @@ const Dashboard = ({ user, onLogout }) => {
             textAlign: 'center'
           }}>
             <Users size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.4rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.25rem'
             }}>
               {formatNumber(data.marketStats.activeTraders, 0)}
@@ -626,7 +615,7 @@ const Dashboard = ({ user, onLogout }) => {
             </div>
           </div>
 
-          {/* Portfolio Summary */}
+          {/* Top Holdings */}
           <div style={{
             background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
             border: '1px solid rgba(100, 100, 110, 0.3)',
@@ -634,20 +623,21 @@ const Dashboard = ({ user, onLogout }) => {
             padding: '1rem',
             display: 'flex',
             flexDirection: 'column',
-            minHeight: 0
+            minHeight: 0,
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem'  }}>
               <Briefcase size={20} style={{ color: '#666666', marginRight: '0.5rem' }} />
-              <h3 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Your Portfolio</h3>
+              <h3 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Top Holdings</h3>
             </div>
-            <div style={{ flex: 1 }}>
-              <PortfolioOverview data={data.portfolio} />
+            <div style={{ flex: 1, maxHeight: 420}}>
+              <TopHoldings data={data.portfolio} />
             </div>
             <div style={{ 
               marginTop: '1rem',
               padding: '0.75rem 0',
               borderTop: '1px solid rgba(70, 70, 80, 0.3)',
               textAlign: 'center'
+
             }}>
               <button 
                 onClick={() => setActiveSection('portfolio')}
@@ -662,7 +652,7 @@ const Dashboard = ({ user, onLogout }) => {
                   fontSize: '0.8rem'
                 }}
               >
-                View Details
+                View Portfolio
               </button>
             </div>
           </div>

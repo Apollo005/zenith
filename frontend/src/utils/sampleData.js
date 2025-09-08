@@ -263,3 +263,4 @@ const generateMarketplaceListings = () => {
   
   return listings.sort((a, b) => a.pricePerCredit - b.pricePerCredit);
 };
+

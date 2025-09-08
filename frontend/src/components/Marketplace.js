@@ -134,14 +134,14 @@ const Marketplace = ({ user }) => {
 
   const getProjectIcon = (type) => {
     switch (type.toLowerCase()) {
-      case 'solar': return <Zap size={16} style={{ color: '#ffaa00' }} />;
-      case 'wind': return <Zap size={16} style={{ color: '#00aaff' }} />;
-      case 'forest': return <Award size={16} style={{ color: '#00ff88' }} />;
-      case 'reforestation': return <Award size={16} style={{ color: '#00cc66' }} />;
-      case 'biomass': return <TrendingUp size={16} style={{ color: '#ff6600' }} />;
-      case 'hydro': return <Zap size={16} style={{ color: '#0066cc' }} />;
-      case 'mangrove': return <Award size={16} style={{ color: '#00aa66' }} />;
-      default: return <TrendingUp size={16} style={{ color: '#ffffff' }} />;
+      case 'solar': return <Zap size={16} style={{ color: '#666666' }} />;
+      case 'wind': return <Zap size={16} style={{ color: '#666666' }} />;
+      case 'forest': return <Award size={16} style={{ color: '#666666' }} />;
+      case 'reforestation': return <Award size={16} style={{ color: '#666666' }} />;
+      case 'biomass': return <TrendingUp size={16} style={{ color: '#666666' }} />;
+      case 'hydro': return <Zap size={16} style={{ color: '#666666' }} />;
+      case 'mangrove': return <Award size={16} style={{ color: '#666666' }} />;
+      default: return <TrendingUp size={16} style={{ color: '#666666' }} />;
     }
   };
 
@@ -174,27 +174,61 @@ const Marketplace = ({ user }) => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ marginBottom: '1.5rem', padding: '0 2rem', paddingTop: '2rem' }}
+          style={{ 
+            marginBottom: '1.5rem', 
+            padding: '0 2rem', 
+            paddingTop: '2rem',
+            borderBottom: '2px solid rgba(100, 100, 110, 0.2)',
+            paddingBottom: '1.5rem'
+          }}
         >
-          <h1 style={{
-            fontSize: '2.5rem',
-            fontWeight: '900',
-            color: '#2d7c2d',
-            fontFamily: 'Orbitron, monospace',
-            textAlign: 'center',
-            marginBottom: '1rem',
-            textShadow: '0 0 20px rgba(45, 124, 45, 0.5)'
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '1rem'
           }}>
-            PROJECT MARKETPLACE
-          </h1>
-          <p style={{ 
-            textAlign: 'center', 
-            color: '#b0b0b0', 
-            fontSize: '1.1rem',
-            marginBottom: '1.5rem'
-          }}>
-            Discover and invest in verified environmental projects worldwide
-          </p>
+            <div>
+              <h1 style={{
+                fontSize: '2rem',
+                fontWeight: '700',
+                color: '#ffffff',
+                fontFamily: 'Orbitron, monospace',
+                margin: '0 0 0.5rem 0',
+                letterSpacing: '1px'
+              }}>
+                PROJECT MARKETPLACE
+              </h1>
+              <p style={{ 
+                color: '#a0a0a0', 
+                fontSize: '0.9rem',
+                margin: 0,
+                fontFamily: 'monospace'
+              }}>
+                Verified Carbon Credit Projects • Real-time Trading
+              </p>
+            </div>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1rem',
+              background: 'rgba(20, 20, 25, 0.8)',
+              padding: '0.75rem 1.5rem',
+              borderRadius: '8px',
+              border: '1px solid rgba(100, 100, 110, 0.3)'
+            }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ color: '#a0a0a0', fontSize: '0.8rem' }}>LIVE</div>
+                <div style={{ color: '#2d7c2d', fontSize: '0.9rem', fontWeight: '600' }}>●</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ color: '#a0a0a0', fontSize: '0.8rem' }}>ACTIVE</div>
+                <div className="crypto-number" style={{ color: '#ffffff', fontSize: '0.9rem', fontWeight: '600' }}>
+                  {listings.length}
+                </div>
+              </div>
+            </div>
+          </div>
         </motion.div>
 
         {/* Search and Filters */}
@@ -208,77 +242,104 @@ const Marketplace = ({ user }) => {
             marginBottom: '1.5rem',
             flexWrap: 'wrap',
             alignItems: 'center',
-            padding: '0 2rem'
+            padding: '0 2rem',
+            background: 'rgba(15, 15, 20, 0.6)',
+            padding: '1.5rem 2rem',
+            borderRadius: '8px',
+            border: '1px solid rgba(100, 100, 110, 0.2)'
           }}
         >
           {/* Search */}
           <div style={{ position: 'relative', flex: '1', minWidth: '300px' }}>
-            <Search size={20} style={{
+            <Search size={18} style={{
               position: 'absolute',
               left: '1rem',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: '#666666',
-              opacity: 0.7
+              color: '#666666'
             }} />
             <input
               type="text"
-              placeholder="Search projects or locations..."
+              placeholder="Search projects, locations, or verification standards..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
                 width: '100%',
-                padding: '1rem 1rem 1rem 3rem',
-                background: 'rgba(20, 20, 25, 0.8)',
-                border: '1px solid rgba(100, 100, 110, 0.3)',
-                borderRadius: '12px',
+                padding: '0.875rem 1rem 0.875rem 2.75rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
                 color: '#ffffff',
-                fontSize: '0.95rem',
-                outline: 'none'
+                fontSize: '0.9rem',
+                outline: 'none',
+                fontFamily: 'monospace',
+                transition: 'border-color 0.3s ease'
               }}
+              onFocus={(e) => e.target.style.borderColor = 'rgba(100, 100, 110, 0.8)'}
+              onBlur={(e) => e.target.style.borderColor = 'rgba(100, 100, 110, 0.4)'}
             />
           </div>
 
           {/* Filters */}
-          <select
-            value={filters.projectType}
-            onChange={(e) => setFilters({ ...filters, projectType: e.target.value })}
-            style={{
-              padding: '1rem',
-              background: 'rgba(20, 20, 25, 0.8)',
-              border: '1px solid rgba(100, 100, 110, 0.3)',
-              borderRadius: '8px',
-              color: '#ffffff',
-              minWidth: '150px'
-            }}
-          >
-            <option value="all">All Types</option>
-            <option value="solar">Solar</option>
-            <option value="wind">Wind</option>
-            <option value="forest">Forest</option>
-            <option value="reforestation">Reforestation</option>
-            <option value="biomass">Biomass</option>
-            <option value="hydro">Hydro</option>
-            <option value="mangrove">Mangrove</option>
-          </select>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <select
+              value={filters.projectType}
+              onChange={(e) => setFilters({ ...filters, projectType: e.target.value })}
+              style={{
+                padding: '0.875rem 1rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
+                color: '#ffffff',
+                minWidth: '140px',
+                fontSize: '0.9rem',
+                fontFamily: 'monospace',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="all">ALL TYPES</option>
+              <option value="solar">SOLAR</option>
+              <option value="wind">WIND</option>
+              <option value="forest">FOREST</option>
+              <option value="reforestation">REFORESTATION</option>
+              <option value="biomass">BIOMASS</option>
+              <option value="hydro">HYDRO</option>
+              <option value="mangrove">MANGROVE</option>
+            </select>
 
-          <select
-            value={filters.priceRange}
-            onChange={(e) => setFilters({ ...filters, priceRange: e.target.value })}
-            style={{
-              padding: '1rem',
-              background: 'rgba(20, 20, 25, 0.8)',
-              border: '1px solid rgba(100, 100, 110, 0.3)',
-              borderRadius: '8px',
-              color: '#ffffff',
-              minWidth: '150px'
-            }}
-          >
-            <option value="all">All Prices</option>
-            <option value="low">Under $25</option>
-            <option value="mid">$25 - $30</option>
-            <option value="high">$30+</option>
-          </select>
+            <select
+              value={filters.priceRange}
+              onChange={(e) => setFilters({ ...filters, priceRange: e.target.value })}
+              style={{
+                padding: '0.875rem 1rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
+                color: '#ffffff',
+                minWidth: '140px',
+                fontSize: '0.9rem',
+                fontFamily: 'monospace',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="all">ALL PRICES</option>
+              <option value="low">UNDER $25</option>
+              <option value="mid">$25 - $30</option>
+              <option value="high">$30+</option>
+            </select>
+
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              color: '#a0a0a0',
+              fontSize: '0.8rem',
+              fontFamily: 'monospace'
+            }}>
+              <Filter size={16} />
+              FILTERS
+            </div>
+          </div>
         </motion.div>
 
         {/* Listings List */}
@@ -298,19 +359,27 @@ const Marketplace = ({ user }) => {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 + index * 0.05 }}
-                whileHover={{ x: 5 }}
                 style={{
-                  background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
-                  border: '1px solid rgba(100, 100, 110, 0.3)',
-                  borderRadius: '12px',
-                  padding: '1rem 1.5rem',
-                  marginBottom: '0.75rem',
+                  background: 'rgba(10, 10, 15, 0.9)',
+                  border: '1px solid rgba(100, 100, 110, 0.2)',
+                  borderRadius: '4px',
+                  padding: '1rem 1.25rem',
+                  marginBottom: '0.5rem',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '1.5rem',
+                  gap: '1.25rem',
                   position: 'relative',
                   overflow: 'hidden',
-                  transition: 'all 0.3s ease'
+                  transition: 'all 0.2s ease',
+                  fontFamily: 'monospace'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.borderColor = 'rgba(100, 100, 110, 0.5)';
+                  e.target.style.background = 'rgba(15, 15, 20, 0.95)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.borderColor = 'rgba(100, 100, 110, 0.2)';
+                  e.target.style.background = 'rgba(10, 10, 15, 0.9)';
                 }}
               >
                 {/* Project Icon */}
@@ -320,27 +389,28 @@ const Marketplace = ({ user }) => {
 
                 {/* Project Info */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
                     <h3 style={{ 
                       margin: 0, 
                       color: '#ffffff',
-                      fontWeight: '700',
-                      fontSize: '1.1rem',
+                      fontWeight: '600',
+                      fontSize: '1rem',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
-                      textOverflow: 'ellipsis'
+                      textOverflow: 'ellipsis',
+                      fontFamily: 'monospace'
                     }}>
                       {listing.projectName}
                     </h3>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       {getProjectIcon(listing.projectType)}
-                      <span style={{ color: '#b0b0b0', fontSize: '0.85rem' }}>
+                      <span style={{ color: '#a0a0a0', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                         {listing.projectType}
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <Star size={14} style={{ color: '#ffaa00', fill: '#ffaa00' }} />
-                      <span style={{ color: '#ffaa00', fontSize: '0.85rem', fontWeight: '600' }}>
+                      <Star size={12} style={{ color: '#666666', fill: '#666666' }} />
+                      <span className="crypto-number" style={{ color: '#a0a0a0', fontSize: '0.8rem', fontWeight: '600' }}>
                         {listing.rating}
                       </span>
                     </div>
@@ -350,23 +420,23 @@ const Marketplace = ({ user }) => {
                     display: 'flex', 
                     gap: '1.5rem', 
                     marginBottom: '0.5rem',
-                    fontSize: '0.8rem',
-                    color: '#a0a0a0',
+                    fontSize: '0.75rem',
+                    color: '#808080',
                     flexWrap: 'wrap'
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <MapPin size={12} />
+                      <MapPin size={10} />
                       {listing.location}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <Calendar size={12} />
+                      <Calendar size={10} />
                       {listing.vintageYear}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <CheckCircle2 size={12} />
+                      <CheckCircle2 size={10} />
                       {listing.verification}
                     </div>
-                    <div style={{ color: '#b0b0b0' }}>
+                    <div style={{ color: '#a0a0a0' }}>
                       {listing.sellerName}
                     </div>
                   </div>
@@ -374,95 +444,121 @@ const Marketplace = ({ user }) => {
                   <div style={{ 
                     display: 'flex', 
                     flexWrap: 'wrap', 
-                    gap: '0.5rem' 
+                    gap: '0.4rem' 
                   }}>
-                    {listing.features.slice(0, 3).map((feature, idx) => (
+                    {listing.features.slice(0, 2).map((feature, idx) => (
                       <span 
                         key={idx}
                         style={{
-                          background: 'rgba(100, 100, 110, 0.1)',
-                          color: '#b0b0b0',
-                          padding: '0.2rem 0.5rem',
-                          borderRadius: '4px',
-                          fontSize: '0.7rem',
-                          border: '1px solid rgba(100, 100, 110, 0.2)'
+                          background: 'rgba(100, 100, 110, 0.15)',
+                          color: '#a0a0a0',
+                          padding: '0.15rem 0.4rem',
+                          borderRadius: '3px',
+                          fontSize: '0.65rem',
+                          border: '1px solid rgba(100, 100, 110, 0.3)',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.3px'
                         }}
                       >
                         {feature}
                       </span>
                     ))}
-                    {listing.features.length > 3 && (
+                    {listing.features.length > 2 && (
                       <span style={{
-                        background: 'rgba(100, 100, 110, 0.1)',
-                        color: '#b0b0b0',
-                        padding: '0.2rem 0.5rem',
-                        borderRadius: '4px',
-                        fontSize: '0.7rem',
-                        border: '1px solid rgba(100, 100, 110, 0.2)'
+                        background: 'rgba(100, 100, 110, 0.15)',
+                        color: '#a0a0a0',
+                        padding: '0.15rem 0.4rem',
+                        borderRadius: '3px',
+                        fontSize: '0.65rem',
+                        border: '1px solid rgba(100, 100, 110, 0.3)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.3px'
                       }}>
-                        +{listing.features.length - 3} more
+                        +{listing.features.length - 2}
                       </span>
                     )}
                   </div>
                 </div>
 
                 {/* Amount and Price */}
-                <div style={{ textAlign: 'right', minWidth: '120px' }}>
-                  <div style={{ 
-                    fontSize: '1.2rem', 
+                <div style={{ textAlign: 'right', minWidth: '100px' }}>
+                  <div className="crypto-number" style={{ 
+                    fontSize: '1.1rem', 
                     fontWeight: '700', 
                     color: '#ffffff',
-                    fontFamily: 'Orbitron, monospace',
-                    marginBottom: '0.25rem'
+                    marginBottom: '0.2rem'
                   }}>
                     {formatCurrency(listing.pricePerCredit)}
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#a0a0a0', marginBottom: '0.5rem' }}>
-                    per ton CO₂
+                  <div style={{ fontSize: '0.7rem', color: '#808080', marginBottom: '0.3rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    per ton
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: '#b0b0b0' }}>
+                  <div className="crypto-number" style={{ fontSize: '0.75rem', color: '#a0a0a0' }}>
                     {formatNumber(listing.amount)} tons
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div style={{ display: 'flex', gap: '0.5rem', minWidth: '140px' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', minWidth: '120px' }}>
                   <button
                     style={{
-                      padding: '0.5rem 1rem',
-                      background: 'rgba(255, 255, 255, 0.1)',
-                      border: '1px solid rgba(255, 255, 255, 0.2)',
-                      borderRadius: '8px',
-                      color: '#ffffff',
+                      padding: '0.5rem 0.75rem',
+                      background: 'rgba(100, 100, 110, 0.2)',
+                      border: '1px solid rgba(100, 100, 110, 0.4)',
+                      borderRadius: '4px',
+                      color: '#a0a0a0',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
-                      fontSize: '0.85rem'
+                      gap: '0.4rem',
+                      fontSize: '0.75rem',
+                      fontFamily: 'monospace',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.target.style.background = 'rgba(100, 100, 110, 0.3)';
+                      e.target.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.background = 'rgba(100, 100, 110, 0.2)';
+                      e.target.style.color = '#a0a0a0';
                     }}
                   >
-                    <Eye size={14} />
-                    Details
+                    <Eye size={12} />
+                    VIEW
                   </button>
                   
                   <button
                     onClick={() => handlePurchase(listing, 100)}
                     style={{
-                      padding: '0.5rem 1rem',
-                      background: 'linear-gradient(135deg, #2d7c2d 0%, #1e5a1e 100%)',
-                      border: 'none',
-                      borderRadius: '8px',
-                      color: '#ffffff',
+                      padding: '0.5rem 0.75rem',
+                      background: 'rgba(45, 124, 45, 0.2)',
+                      border: '1px solid rgba(45, 124, 45, 0.5)',
+                      borderRadius: '4px',
+                      color: '#2d7c2d',
                       fontWeight: '700',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
-                      fontFamily: 'Orbitron, monospace',
-                      fontSize: '0.85rem'
+                      gap: '0.4rem',
+                      fontFamily: 'monospace',
+                      fontSize: '0.75rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.target.style.background = 'rgba(45, 124, 45, 0.3)';
+                      e.target.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.background = 'rgba(45, 124, 45, 0.2)';
+                      e.target.style.color = '#2d7c2d';
                     }}
                   >
-                    <ShoppingCart size={14} />
+                    <ShoppingCart size={12} />
                     BUY
                   </button>
                 </div>

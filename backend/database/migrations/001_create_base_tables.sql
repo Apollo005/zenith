@@ -45,3 +45,4 @@ CREATE INDEX IF NOT EXISTS idx_data_usage_logs_patient ON data_usage_logs(patien
 CREATE INDEX IF NOT EXISTS idx_data_usage_logs_time ON data_usage_logs(access_time);
 CREATE INDEX IF NOT EXISTS idx_consent_history_patient ON consent_history(patient_address);
 CREATE INDEX IF NOT EXISTS idx_consent_history_time ON consent_history(start_time);
+

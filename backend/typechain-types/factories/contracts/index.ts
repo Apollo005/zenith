@@ -3,6 +3,5 @@
 /* eslint-disable */
 export { CarbonCredit__factory } from "./CarbonCredit__factory";
 export { CarbonMarketplace__factory } from "./CarbonMarketplace__factory";
-export { Counter__factory } from "./Counter__factory";
+export { CarbonRegistryOracle__factory } from "./CarbonRegistryOracle__factory";
 export { ESGRegistry__factory } from "./ESGRegistry__factory";
-export { PatientConsent__factory } from "./PatientConsent__factory";

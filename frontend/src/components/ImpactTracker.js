@@ -1,12 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Leaf, 
-  TrendingUp, 
   Globe, 
-  Zap, 
   Award,
-  Clock,
   BarChart3,
   Activity,
   TreePine,
@@ -14,9 +10,10 @@ import {
   Sun,
   Droplets,
   Mountain,
-  Factory
+  Factory,
+  Clock
 } from 'lucide-react';
-import { formatNumber, formatLargeNumber, formatPercentage } from '../utils/formatNumbers';
+import { formatCryptoNumber } from '../utils/formatNumbers';
 
 const ImpactTracker = ({ user }) => {
   const [impactData, setImpactData] = useState(null);
@@ -149,7 +146,7 @@ const ImpactTracker = ({ user }) => {
 
   const getProjectIcon = (project) => {
     const IconComponent = project.icon;
-    return <IconComponent size={20} style={{ color: project.color }} />;
+    return <IconComponent size={20} style={{ color: '#666666' }} />;
   };
 
   const getStatusColor = (status) => {
@@ -210,7 +207,6 @@ const ImpactTracker = ({ user }) => {
             marginBottom: '1rem',
             textShadow: '0 0 20px rgba(45, 124, 45, 0.5)'
           }}>
-            REAL-TIME IMPACT TRACKER
           </h1>
           <p style={{ 
             textAlign: 'center', 
@@ -218,7 +214,6 @@ const ImpactTracker = ({ user }) => {
             fontSize: '1.1rem',
             marginBottom: '2rem'
           }}>
-            Live CO₂ sequestration data from carbon offset projects worldwide
           </p>
         </motion.div>
 
@@ -241,15 +236,14 @@ const ImpactTracker = ({ user }) => {
             padding: '1.5rem',
             textAlign: 'center'
           }}>
-            <Activity size={32} style={{ color: '#2d7c2d', marginBottom: '1rem' }} />
-            <div style={{ 
+            <Activity size={32} style={{ color: '#666666', marginBottom: '1rem' }} />
+            <div className="crypto-number" style={{ 
               fontSize: '2rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.5rem'
             }}>
-              {formatLargeNumber(impactData.summary.totalDailySequestration, 1)}
+              {formatCryptoNumber(impactData.summary.totalDailySequestration, 2)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.9rem', marginBottom: '0.25rem' }}>
               Tons CO₂ Sequestered Today
@@ -266,15 +260,14 @@ const ImpactTracker = ({ user }) => {
             padding: '1.5rem',
             textAlign: 'center'
           }}>
-            <Globe size={32} style={{ color: '#00aaff', marginBottom: '1rem' }} />
-            <div style={{ 
+            <Globe size={32} style={{ color: '#666666', marginBottom: '1rem' }} />
+            <div className="crypto-number" style={{ 
               fontSize: '2rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.5rem'
             }}>
-              {formatLargeNumber(impactData.summary.totalSequestration, 1)}
+              {formatCryptoNumber(impactData.summary.totalSequestration, 2)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.9rem', marginBottom: '0.25rem' }}>
               Total CO₂ Sequestered
@@ -291,15 +284,14 @@ const ImpactTracker = ({ user }) => {
             padding: '1.5rem',
             textAlign: 'center'
           }}>
-            <BarChart3 size={32} style={{ color: '#ffaa00', marginBottom: '1rem' }} />
-            <div style={{ 
+            <BarChart3 size={32} style={{ color: '#666666', marginBottom: '1rem' }} />
+            <div className="crypto-number" style={{ 
               fontSize: '2rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.5rem'
             }}>
-              {formatNumber(impactData.summary.averageEfficiency, 1)}%
+              {formatCryptoNumber(impactData.summary.averageEfficiency, 1)}%
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.9rem', marginBottom: '0.25rem' }}>
               Average Efficiency
@@ -316,12 +308,11 @@ const ImpactTracker = ({ user }) => {
             padding: '1.5rem',
             textAlign: 'center'
           }}>
-            <Award size={32} style={{ color: '#ff6600', marginBottom: '1rem' }} />
-            <div style={{ 
+            <Award size={32} style={{ color: '#666666', marginBottom: '1rem' }} />
+            <div className="crypto-number" style={{ 
               fontSize: '2rem', 
               fontWeight: '700', 
               color: '#ffffff',
-              fontFamily: 'Orbitron, monospace',
               marginBottom: '0.5rem'
             }}>
               {impactData.summary.activeProjects}
@@ -340,10 +331,14 @@ const ImpactTracker = ({ user }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
+          className="horizontal-scroll"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-            gap: '1.5rem'
+            display: 'flex',
+            overflowX: 'auto',
+            gap: '1rem',
+            paddingBottom: '0.5rem',
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(100, 100, 110, 0.3) transparent'
           }}
         >
           {impactData.projects.map((project, index) => (
@@ -352,14 +347,15 @@ const ImpactTracker = ({ user }) => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 + index * 0.1 }}
-              whileHover={{ y: -5 }}
               style={{
                 background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
                 border: '1px solid rgba(100, 100, 110, 0.3)',
-                borderRadius: '16px',
-                padding: '1.5rem',
+                borderRadius: '12px',
+                padding: '1rem',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                minWidth: '300px',
+                flexShrink: 0
               }}
             >
               {/* Project Header */}
@@ -367,16 +363,16 @@ const ImpactTracker = ({ user }) => {
                 display: 'flex', 
                 justifyContent: 'space-between', 
                 alignItems: 'center',
-                marginBottom: '1rem'
+                marginBottom: '0.75rem'
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {getProjectIcon(project)}
                   <div>
                     <h3 style={{ 
-                      margin: 0, 
+                      margin: '0 0 0.25rem 0', 
                       color: '#ffffff',
                       fontWeight: '700',
-                      fontSize: '1.1rem'
+                      fontSize: '1rem'
                     }}>
                       {project.name}
                     </h3>
@@ -414,33 +410,31 @@ const ImpactTracker = ({ user }) => {
                 <div style={{ 
                   display: 'grid', 
                   gridTemplateColumns: '1fr 1fr', 
-                  gap: '1rem',
-                  marginBottom: '1rem'
+                  gap: '0.75rem',
+                  marginBottom: '0.75rem'
                 }}>
                   <div>
                     <div style={{ color: '#b0b0b0', fontSize: '0.8rem', marginBottom: '0.25rem' }}>
                       Daily Sequestration
                     </div>
-                    <div style={{ 
-                      fontSize: '1.5rem', 
-                      fontWeight: '700', 
-                      color: project.color,
-                      fontFamily: 'Orbitron, monospace'
+                    <div className="crypto-number" style={{ 
+                      fontSize: '1.2rem', 
+                      fontWeight: '700',
+                      color: project.color
                     }}>
-                      {formatNumber(project.currentSequestration, 1)} tons
+                      {formatCryptoNumber(project.currentSequestration, 2)} tons
                     </div>
                   </div>
                   <div>
                     <div style={{ color: '#b0b0b0', fontSize: '0.8rem', marginBottom: '0.25rem' }}>
                       Total Sequestration
                     </div>
-                    <div style={{ 
-                      fontSize: '1.5rem', 
-                      fontWeight: '700', 
-                      color: '#ffffff',
-                      fontFamily: 'Orbitron, monospace'
+                    <div className="crypto-number" style={{ 
+                      fontSize: '1.2rem', 
+                      fontWeight: '700',
+                      color: '#ffffff'
                     }}>
-                      {formatLargeNumber(project.totalSequestration, 1)} tons
+                      {formatCryptoNumber(project.totalSequestration, 2)} tons
                     </div>
                   </div>
                 </div>
@@ -456,13 +450,12 @@ const ImpactTracker = ({ user }) => {
                     <div style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>
                       Efficiency
                     </div>
-                    <div style={{ 
+                    <div className="crypto-number" style={{ 
                       fontSize: '1.2rem', 
                       fontWeight: '600', 
-                      color: '#2d7c2d',
-                      fontFamily: 'Orbitron, monospace'
+                      color: '#2d7c2d'
                     }}>
-                      {formatNumber(project.efficiency, 1)}%
+                      {formatCryptoNumber(project.efficiency, 1)}%
                     </div>
                   </div>
                   <div style={{ 
@@ -472,24 +465,24 @@ const ImpactTracker = ({ user }) => {
                     color: '#888888',
                     fontSize: '0.8rem'
                   }}>
-                    <Clock size={14} />
+                    <Clock size={14} style={{ color: '#666666' }} />
                     Updated {lastUpdate.toLocaleTimeString()}
                   </div>
                 </div>
               </div>
 
               {/* Progress Bar */}
-              <div style={{ marginBottom: '1rem' }}>
+              <div style={{ marginBottom: '0.5rem' }}>
                 <div style={{ 
                   display: 'flex', 
                   justifyContent: 'space-between',
-                  marginBottom: '0.5rem'
+                  marginBottom: '0.25rem'
                 }}>
                   <span style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>
                     Project Progress
                   </span>
-                  <span style={{ color: '#ffffff', fontSize: '0.8rem', fontWeight: '600' }}>
-                    {formatNumber((project.totalSequestration / 50000) * 100, 1)}%
+                  <span className="crypto-number" style={{ color: '#ffffff', fontSize: '0.8rem', fontWeight: '600' }}>
+                    {formatCryptoNumber((project.totalSequestration / 50000) * 100, 1)}%
                   </span>
                 </div>
                 <div style={{
@@ -567,3 +560,4 @@ const ImpactTracker = ({ user }) => {
 };
 
 export default ImpactTracker;
+

@@ -138,7 +138,6 @@ const ESGTracking = ({ user }) => {
             marginBottom: '0.5rem',
             textShadow: '0 0 20px rgba(45, 124, 45, 0.5)'
           }}>
-            ESG PERFORMANCE TRACKING
           </h1>
           <p style={{ 
             textAlign: 'center', 
@@ -146,7 +145,6 @@ const ESGTracking = ({ user }) => {
             fontSize: '1.1rem',
             marginBottom: '2rem'
           }}>
-            Monitor Environmental, Social, and Governance compliance metrics
           </p>
         </motion.div>
 

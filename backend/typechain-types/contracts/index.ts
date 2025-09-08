@@ -3,6 +3,5 @@
 /* eslint-disable */
 export type { CarbonCredit } from "./CarbonCredit";
 export type { CarbonMarketplace } from "./CarbonMarketplace";
-export type { Counter } from "./Counter";
+export type { CarbonRegistryOracle } from "./CarbonRegistryOracle";
 export type { ESGRegistry } from "./ESGRegistry";
-export type { PatientConsent } from "./PatientConsent";

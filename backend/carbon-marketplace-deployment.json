@@ -1,19 +1,29 @@
 {
   "network": "hardhat",
-  "timestamp": "2025-09-06T01:53:48.270Z",
+  "timestamp": "2025-09-07T19:11:07.042Z",
   "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
   "contracts": {
     "CarbonCredit": {
-      "address": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
       "name": "Carbon Credit Token",
       "symbol": "CCT"
     },
     "ESGRegistry": {
-      "address": "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e"
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
     },
     "CarbonMarketplace": {
-      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
       "marketplaceFee": "2.5%"
+    },
+    "CarbonRegistryOracle": {
+      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "supportedRegistries": [
+        "VCS",
+        "Gold Standard",
+        "CDM",
+        "CAR",
+        "California Compliance"
+      ]
     }
   },
   "abis": {
@@ -3232,6 +3242,700 @@
         "payable": false,
         "inputs": [],
         "outputs": []
+      }
+    ],
+    "CarbonRegistryOracle": [
+      {
+        "type": "constructor",
+        "stateMutability": "undefined",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_carbonCreditToken"
+          },
+          {
+            "type": "address",
+            "name": "_esgRegistry"
+          },
+          {
+            "type": "address",
+            "name": "_owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ECDSAInvalidSignature",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "ECDSAInvalidSignatureLength",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "length"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "ECDSAInvalidSignatureS",
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "s"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "OwnableInvalidOwner",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "owner"
+          }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "OwnableUnauthorizedAccount",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "account"
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "DoubleCountingDetected",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": false
+          },
+          {
+            "type": "string",
+            "name": "externalId",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "OracleAuthorized",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "oracle",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "OwnershipTransferred",
+        "inputs": [
+          {
+            "type": "address",
+            "name": "previousOwner",
+            "indexed": true
+          },
+          {
+            "type": "address",
+            "name": "newOwner",
+            "indexed": true
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RegistryRecordCreated",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "string",
+            "name": "externalId",
+            "indexed": false
+          },
+          {
+            "type": "uint8",
+            "name": "registryType",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RegistryRecordUpdated",
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "totalCredits",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "retiredCredits",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RegistrySignerUpdated",
+        "inputs": [
+          {
+            "type": "uint8",
+            "name": "registryType",
+            "indexed": false
+          },
+          {
+            "type": "address",
+            "name": "signer",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "event",
+        "anonymous": false,
+        "name": "RetirementAttested",
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": "attestationId",
+            "indexed": true
+          },
+          {
+            "type": "uint256",
+            "name": "projectId",
+            "indexed": false
+          },
+          {
+            "type": "uint256",
+            "name": "amount",
+            "indexed": false
+          },
+          {
+            "type": "string",
+            "name": "externalTxId",
+            "indexed": false
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "authorizeOracle",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_oracle"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "authorizedOracles",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "canIssueCredits",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_amount"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "carbonCreditToken",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "createRegistryRecord",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "string",
+            "name": "_externalId"
+          },
+          {
+            "type": "uint8",
+            "name": "_registryType"
+          },
+          {
+            "type": "string",
+            "name": "_projectName"
+          },
+          {
+            "type": "uint256",
+            "name": "_totalCredits"
+          },
+          {
+            "type": "string",
+            "name": "_apiEndpoint"
+          },
+          {
+            "type": "bytes32",
+            "name": "_attestationHash"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "createRetirementAttestation",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_amount"
+          },
+          {
+            "type": "string",
+            "name": "_externalTxId"
+          },
+          {
+            "type": "string",
+            "name": "_retirementReason"
+          },
+          {
+            "type": "address",
+            "name": "_retireeAddress"
+          },
+          {
+            "type": "bytes",
+            "name": "_signature"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "deactivateRegistry",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "esgRegistry",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "externalIdToProjectId",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "string",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "flagDoubleCountingRisk",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "string",
+            "name": "_externalId"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "getRegistryRecord",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "string",
+            "name": "externalId"
+          },
+          {
+            "type": "uint8",
+            "name": "registryType"
+          },
+          {
+            "type": "uint256",
+            "name": "totalCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "retiredCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "lastSyncTimestamp"
+          },
+          {
+            "type": "bool",
+            "name": "isActive"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "owner",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "registryRecords",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "string",
+            "name": "externalId"
+          },
+          {
+            "type": "uint8",
+            "name": "registryType"
+          },
+          {
+            "type": "string",
+            "name": "projectName"
+          },
+          {
+            "type": "uint256",
+            "name": "totalCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "retiredCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "lastSyncTimestamp"
+          },
+          {
+            "type": "bool",
+            "name": "isActive"
+          },
+          {
+            "type": "bytes32",
+            "name": "attestationHash"
+          },
+          {
+            "type": "string",
+            "name": "apiEndpoint"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "registrySigners",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint8",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "address",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "renounceOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "retiredTokens",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "retirementAttestations",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "bytes32",
+            "name": ""
+          }
+        ],
+        "outputs": [
+          {
+            "type": "uint256",
+            "name": "projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "amount"
+          },
+          {
+            "type": "string",
+            "name": "externalTxId"
+          },
+          {
+            "type": "string",
+            "name": "retirementReason"
+          },
+          {
+            "type": "address",
+            "name": "retireeAddress"
+          },
+          {
+            "type": "uint256",
+            "name": "retirementTimestamp"
+          },
+          {
+            "type": "bytes",
+            "name": "signature"
+          },
+          {
+            "type": "bool",
+            "name": "isVerified"
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "revokeOracle",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "_oracle"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "setRegistrySigner",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint8",
+            "name": "_registryType"
+          },
+          {
+            "type": "address",
+            "name": "_signer"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "transferOwnership",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "address",
+            "name": "newOwner"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "updateRegistryRecord",
+        "constant": false,
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_totalCredits"
+          },
+          {
+            "type": "uint256",
+            "name": "_retiredCredits"
+          },
+          {
+            "type": "bytes32",
+            "name": "_attestationHash"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "type": "function",
+        "name": "verifyRetirement",
+        "constant": true,
+        "stateMutability": "view",
+        "payable": false,
+        "inputs": [
+          {
+            "type": "uint256",
+            "name": "_projectId"
+          },
+          {
+            "type": "uint256",
+            "name": "_amount"
+          },
+          {
+            "type": "string",
+            "name": "_externalTxId"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "bool",
+            "name": ""
+          }
+        ]
       }
     ]
   }

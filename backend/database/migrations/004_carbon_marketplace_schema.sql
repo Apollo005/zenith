@@ -350,3 +350,4 @@ CREATE INDEX IF NOT EXISTS idx_esg_metrics_company ON esg_metrics(company_addres
 CREATE INDEX IF NOT EXISTS idx_esg_metrics_period ON esg_metrics(reporting_period);
 CREATE INDEX IF NOT EXISTS idx_esg_reports_company ON esg_reports(company_address);
 CREATE INDEX IF NOT EXISTS idx_esg_reports_status ON esg_reports(report_status);
+

@@ -106,3 +106,4 @@ CREATE INDEX IF NOT EXISTS idx_api_tokens_user ON api_tokens(user_address);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON audit_logs(user_address);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);
+

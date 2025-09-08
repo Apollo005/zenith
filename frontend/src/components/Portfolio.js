@@ -7,12 +7,10 @@ import {
   Leaf, 
   Award,
   History,
-  Trash2,
   BarChart3,
-  PieChart,
-  RefreshCw
+  PieChart
 } from 'lucide-react';
-import { formatCurrency, formatNumber, formatLargeNumber, formatChartValue } from '../utils/formatNumbers';
+import { formatCurrency, formatNumber, formatLargeNumber } from '../utils/formatNumbers';
 
 const Portfolio = ({ user }) => {
   const [activeTab, setActiveTab] = useState('holdings');
@@ -85,7 +83,10 @@ const Portfolio = ({ user }) => {
       { id: 1, type: 'purchase', project: 'Amazon Forest Conservation', amount: 1000, price: 28.50, date: '2023-11-15', total: 28500 },
       { id: 2, type: 'retirement', project: 'Solar Farm Rajasthan', amount: 500, price: 32.20, date: '2023-11-10', total: 16100 },
       { id: 3, type: 'purchase', project: 'Wind Power Texas', amount: 800, price: 25.75, date: '2023-11-05', total: 20600 },
-      { id: 4, type: 'sale', project: 'Reforestation Kenya', amount: 200, price: 24.10, date: '2023-11-01', total: 4820 }
+      { id: 4, type: 'sale', project: 'Reforestation Kenya', amount: 200, price: 24.10, date: '2023-11-01', total: 4820 },
+      { id: 1, type: 'purchase', project: 'gree Forest Conservation', amount: 1000, price: 28.50, date: '2023-11-15', total: 28500 },
+      { id: 1, type: 'purchase', project: 'gre Forest Conservation', amount: 1000, price: 28.50, date: '2023-11-15', total: 28500 },
+      { id: 1, type: 'purchase', project: 'gr Forest Conservation', amount: 1000, price: 28.50, date: '2023-11-15', total: 28500 }
     ]
   };
 
@@ -136,7 +137,6 @@ const Portfolio = ({ user }) => {
             marginBottom: '0.5rem',
             textShadow: '0 0 20px rgba(45, 124, 45, 0.5)'
           }}>
-            PORTFOLIO MANAGEMENT
           </h1>
           <p style={{ 
             textAlign: 'center', 
@@ -144,7 +144,6 @@ const Portfolio = ({ user }) => {
             fontSize: '1.1rem',
             marginBottom: '2rem'
           }}>
-            Manage your carbon credit holdings and track environmental impact
           </p>
         </motion.div>
 
@@ -168,21 +167,19 @@ const Portfolio = ({ user }) => {
             textAlign: 'center'
           }}>
             <DollarSign size={24} style={{ color: '#666666', margin: '0 auto 0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.8rem', 
               fontWeight: '700', 
-              color: '#ffffff',
-              fontFamily: 'Orbitron, monospace'
+              color: '#ffffff'
             }}>
               {formatCurrency(getTotalValue(), 0)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
               Total Portfolio Value
             </div>
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               color: portfolioData.summary.dayChange >= 0 ? '#2d7c2d' : '#ff6b6b',
-              fontSize: '0.8rem',
-              fontFamily: 'Orbitron, monospace'
+              fontSize: '0.8rem'
             }}>
               {portfolioData.summary.dayChange >= 0 ? '+' : ''}{portfolioData.summary.dayChange}% (24h)
             </div>
@@ -196,11 +193,10 @@ const Portfolio = ({ user }) => {
             textAlign: 'center'
           }}>
             <Leaf size={24} style={{ color: '#666666', margin: '0 auto 0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.8rem', 
               fontWeight: '700', 
-              color: '#ffffff',
-              fontFamily: 'Orbitron, monospace'
+              color: '#ffffff'
             }}>
               {formatLargeNumber(portfolioData.summary.totalCredits)}
             </div>
@@ -217,11 +213,10 @@ const Portfolio = ({ user }) => {
             textAlign: 'center'
           }}>
             <Award size={24} style={{ color: '#666666', margin: '0 auto 0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.8rem', 
               fontWeight: '700', 
-              color: '#ffffff',
-              fontFamily: 'Orbitron, monospace'
+              color: '#ffffff'
             }}>
               {formatLargeNumber(portfolioData.summary.totalRetired)}
             </div>
@@ -238,11 +233,10 @@ const Portfolio = ({ user }) => {
             textAlign: 'center'
           }}>
             <BarChart3 size={24} style={{ color: '#666666', margin: '0 auto 0.5rem' }} />
-            <div style={{ 
+            <div className="crypto-number" style={{ 
               fontSize: '1.8rem', 
               fontWeight: '700', 
-              color: portfolioData.summary.totalGainLoss >= 0 ? '#2d7c2d' : '#ff6b6b',
-              fontFamily: 'Orbitron, monospace'
+              color: portfolioData.summary.totalGainLoss >= 0 ? '#2d7c2d' : '#ff6b6b'
             }}>
               {portfolioData.summary.totalGainLoss >= 0 ? '+' : ''}{formatCurrency(portfolioData.summary.totalGainLoss, 0)}
             </div>
@@ -276,7 +270,6 @@ const Portfolio = ({ user }) => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                fontFamily: 'Orbitron, monospace',
                 fontWeight: '600'
               }}
             >
@@ -291,10 +284,14 @@ const Portfolio = ({ user }) => {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
+            className="horizontal-scroll"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-              gap: '1.5rem'
+              display: 'flex',
+              overflowX: 'auto',
+              gap: '1rem',
+              paddingBottom: '0.5rem',
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgba(100, 100, 110, 0.3) transparent'
             }}
           >
             {portfolioData.holdings.map((holding, index) => (
@@ -307,7 +304,9 @@ const Portfolio = ({ user }) => {
                   background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
                   border: '1px solid rgba(100, 100, 110, 0.3)',
                   borderRadius: '16px',
-                  padding: '1.5rem'
+                  padding: '1.5rem',
+                  minWidth: '350px',
+                  flexShrink: 0
                 }}
               >
                 {/* Project Header */}
@@ -330,11 +329,10 @@ const Portfolio = ({ user }) => {
                       {holding.location} • {holding.vintage}
                     </p>
                   </div>
-                  <div style={{ 
+                  <div className="crypto-number" style={{ 
                     color: holding.gainLoss >= 0 ? '#2d7c2d' : '#ff6b6b',
                     fontWeight: '700',
-                    fontSize: '0.9rem',
-                    fontFamily: 'Orbitron, monospace'
+                    fontSize: '0.9rem'
                   }}>
                     {holding.gainLoss >= 0 ? '+' : ''}{holding.gainLoss}%
                   </div>
@@ -353,44 +351,40 @@ const Portfolio = ({ user }) => {
                 }}>
                   <div>
                     <div style={{ fontSize: '0.8rem', color: '#b0b0b0' }}>Holdings</div>
-                    <div style={{ 
+                    <div className="crypto-number" style={{ 
                       fontSize: '1.2rem', 
                       fontWeight: '700', 
-                      color: '#ffffff',
-                      fontFamily: 'Orbitron, monospace'
+                      color: '#ffffff'
                     }}>
                       {formatNumber(holding.amount)} tons
                     </div>
                   </div>
                   <div>
                     <div style={{ fontSize: '0.8rem', color: '#b0b0b0' }}>Current Value</div>
-                    <div style={{ 
+                    <div className="crypto-number" style={{ 
                       fontSize: '1.2rem', 
                       fontWeight: '700', 
-                      color: '#2d7c2d',
-                      fontFamily: 'Orbitron, monospace'
+                      color: '#2d7c2d'
                     }}>
                       {formatCurrency(holding.amount * holding.currentPrice, 0)}
                     </div>
                   </div>
                   <div>
                     <div style={{ fontSize: '0.8rem', color: '#b0b0b0' }}>Retired</div>
-                    <div style={{ 
+                    <div className="crypto-number" style={{ 
                       fontSize: '1rem', 
                       fontWeight: '600', 
-                      color: '#ffffff',
-                      fontFamily: 'Orbitron, monospace'
+                      color: '#ffffff'
                     }}>
                       {formatNumber(holding.retired)} tons
                     </div>
                   </div>
                   <div>
                     <div style={{ fontSize: '0.8rem', color: '#b0b0b0' }}>Avg. Price</div>
-                    <div style={{ 
+                    <div className="crypto-number" style={{ 
                       fontSize: '1rem', 
                       fontWeight: '600', 
-                      color: '#ffffff',
-                      fontFamily: 'Orbitron, monospace'
+                      color: '#ffffff'
                     }}>
                       {formatCurrency(holding.purchasePrice)}
                     </div>
@@ -413,8 +407,7 @@ const Portfolio = ({ user }) => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '0.5rem',
-                      fontFamily: 'Orbitron, monospace'
+                      gap: '0.5rem'
                     }}
                   >
                     <Award size={16} />
@@ -435,8 +428,7 @@ const Portfolio = ({ user }) => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '0.5rem',
-                      fontFamily: 'Orbitron, monospace'
+                      gap: '0.5rem'
                     }}
                   >
                     <TrendingUp size={16} />
@@ -471,9 +463,16 @@ const Portfolio = ({ user }) => {
               Recent Transactions
             </h3>
             
-            <div style={{ overflowX: 'auto' }}>
+            <div style={{
+              maxHeight: '280px',
+              overflowY: 'auto',
+              paddingRight: '0.5rem',
+              paddingBottom: '1rem',
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgba(100, 100, 110, 0.3) transparent',
+            }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
+                <thead style={{ position: 'sticky', top: 0, background: 'rgba(20, 20, 25, 0.95)' }}>
                   <tr style={{ borderBottom: '1px solid rgba(100, 100, 110, 0.3)' }}>
                     <th style={{ padding: '1rem', textAlign: 'left', color: '#b0b0b0', fontSize: '0.9rem' }}>Type</th>
                     <th style={{ padding: '1rem', textAlign: 'left', color: '#b0b0b0', fontSize: '0.9rem' }}>Project</th>
@@ -509,13 +508,13 @@ const Portfolio = ({ user }) => {
                         </span>
                       </td>
                       <td style={{ padding: '1rem', color: '#ffffff' }}>{transaction.project}</td>
-                      <td style={{ padding: '1rem', textAlign: 'right', color: '#ffffff', fontFamily: 'Orbitron, monospace' }}>
+                      <td className="crypto-number" style={{ padding: '1rem', textAlign: 'right', color: '#ffffff' }}>
                         {formatNumber(transaction.amount)} tons
                       </td>
-                      <td style={{ padding: '1rem', textAlign: 'right', color: '#ffffff', fontFamily: 'Orbitron, monospace' }}>
+                      <td className="crypto-number" style={{ padding: '1rem', textAlign: 'right', color: '#ffffff' }}>
                         {formatCurrency(transaction.price)}
                       </td>
-                      <td style={{ padding: '1rem', textAlign: 'right', color: '#2d7c2d', fontFamily: 'Orbitron, monospace', fontWeight: '700' }}>
+                      <td className="crypto-number" style={{ padding: '1rem', textAlign: 'right', color: '#2d7c2d', fontWeight: '700' }}>
                         {formatCurrency(transaction.total, 0)}
                       </td>
                       <td style={{ padding: '1rem', textAlign: 'right', color: '#a0a0a0', fontSize: '0.9rem' }}>

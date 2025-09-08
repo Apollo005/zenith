@@ -158,12 +158,12 @@ const TradingMarketplace = ({ user }) => {
 
   const getProjectIcon = (type) => {
     switch (type.toLowerCase()) {
-      case 'solar': return <Zap size={18} style={{ color: '#ffaa00' }} />;
-      case 'wind': return <Zap size={18} style={{ color: '#00aaff' }} />;
-      case 'forest': return <Award size={18} style={{ color: '#2d7c2d' }} />;
-      case 'reforestation': return <Award size={18} style={{ color: '#1e5a1e' }} />;
-      case 'biomass': return <TrendingUp size={18} style={{ color: '#ff6600' }} />;
-      default: return <Leaf size={18} style={{ color: '#ffffff' }} />;
+      case 'solar': return <Zap size={18} style={{ color: '#666666' }} />;
+      case 'wind': return <Zap size={18} style={{ color: '#666666' }} />;
+      case 'forest': return <Award size={18} style={{ color: '#666666' }} />;
+      case 'reforestation': return <Award size={18} style={{ color: '#666666' }} />;
+      case 'biomass': return <TrendingUp size={18} style={{ color: '#666666' }} />;
+      default: return <Leaf size={18} style={{ color: '#666666' }} />;
     }
   };
 
@@ -219,27 +219,61 @@ const TradingMarketplace = ({ user }) => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ marginBottom: '1.5rem', padding: '0 2rem', paddingTop: '2rem' }}
+          style={{ 
+            marginBottom: '1.5rem', 
+            padding: '0 2rem', 
+            paddingTop: '2rem',
+            borderBottom: '2px solid rgba(100, 100, 110, 0.2)',
+            paddingBottom: '1.5rem'
+          }}
         >
-          <h1 style={{
-            fontSize: '2.5rem',
-            fontWeight: '900',
-            color: '#2d7c2d',
-            fontFamily: 'Orbitron, monospace',
-            textAlign: 'center',
-            marginBottom: '1rem',
-            textShadow: '0 0 20px rgba(45, 124, 45, 0.5)'
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '1rem'
           }}>
-            CARBON CREDIT TRADING MARKETPLACE
-          </h1>
-          <p style={{ 
-            textAlign: 'center', 
-            color: '#b0b0b0', 
-            fontSize: '1.1rem',
-            marginBottom: '1.5rem'
-          }}>
-            Buy and sell verified carbon credits with transparent pricing and instant settlement
-          </p>
+            <div>
+              <h1 style={{
+                fontSize: '2rem',
+                fontWeight: '700',
+                color: '#ffffff',
+                fontFamily: 'Orbitron, monospace',
+                margin: '0 0 0.5rem 0',
+                letterSpacing: '1px'
+              }}>
+                TRADING MARKETPLACE
+              </h1>
+              <p style={{ 
+                color: '#a0a0a0', 
+                fontSize: '0.9rem',
+                margin: 0,
+                fontFamily: 'monospace'
+              }}>
+                Direct Trading • Live Auctions • Real-time Execution
+              </p>
+            </div>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1rem',
+              background: 'rgba(20, 20, 25, 0.8)',
+              padding: '0.75rem 1.5rem',
+              borderRadius: '8px',
+              border: '1px solid rgba(100, 100, 110, 0.3)'
+            }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ color: '#a0a0a0', fontSize: '0.8rem' }}>LIVE</div>
+                <div style={{ color: '#2d7c2d', fontSize: '0.9rem', fontWeight: '600' }}>●</div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ color: '#a0a0a0', fontSize: '0.8rem' }}>ACTIVE</div>
+                <div className="crypto-number" style={{ color: '#ffffff', fontSize: '0.9rem', fontWeight: '600' }}>
+                  {activeTab === 'listings' ? filteredListings.length : filteredAuctions.length}
+                </div>
+              </div>
+            </div>
+          </div>
         </motion.div>
 
         {/* Tab Navigation */}
@@ -249,7 +283,7 @@ const TradingMarketplace = ({ user }) => {
           transition={{ delay: 0.1 }}
           style={{
             display: 'flex',
-            gap: '1rem',
+            gap: '0.5rem',
             marginBottom: '1.5rem',
             justifyContent: 'center',
             padding: '0 2rem'
@@ -258,44 +292,52 @@ const TradingMarketplace = ({ user }) => {
           <button
             onClick={() => setActiveTab('listings')}
             style={{
-              padding: '1rem 2rem',
+              padding: '0.875rem 1.5rem',
               background: activeTab === 'listings' 
-                ? 'linear-gradient(135deg, #2d7c2d 0%, #1e5a1e 100%)'
-                : 'rgba(20, 20, 25, 0.8)',
-              border: `1px solid ${activeTab === 'listings' ? '#2d7c2d' : 'rgba(100, 100, 110, 0.3)'}`,
-              borderRadius: '12px',
-              color: '#ffffff',
+                ? 'rgba(0, 0, 0, 0.8)'
+                : 'rgba(20, 20, 25, 0.6)',
+              border: `1px solid ${activeTab === 'listings' ? 'rgba(100, 100, 110, 0.6)' : 'rgba(100, 100, 110, 0.3)'}`,
+              borderRadius: '4px',
+              color: activeTab === 'listings' ? '#ffffff' : '#a0a0a0',
               fontWeight: '600',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
-              transition: 'all 0.3s ease'
+              transition: 'all 0.2s ease',
+              fontFamily: 'monospace',
+              fontSize: '0.9rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px'
             }}
           >
-            <ShoppingCart size={20} />
+            <ShoppingCart size={16} />
             Direct Trading ({filteredListings.length})
           </button>
           
           <button
             onClick={() => setActiveTab('auctions')}
             style={{
-              padding: '1rem 2rem',
+              padding: '0.875rem 1.5rem',
               background: activeTab === 'auctions' 
-                ? 'linear-gradient(135deg, #2d7c2d 0%, #1e5a1e 100%)'
-                : 'rgba(20, 20, 25, 0.8)',
-              border: `1px solid ${activeTab === 'auctions' ? '#2d7c2d' : 'rgba(100, 100, 110, 0.3)'}`,
-              borderRadius: '12px',
-              color: '#ffffff',
+                ? 'rgba(0, 0, 0, 0.8)'
+                : 'rgba(20, 20, 25, 0.6)',
+              border: `1px solid ${activeTab === 'auctions' ? 'rgba(100, 100, 110, 0.6)' : 'rgba(100, 100, 110, 0.3)'}`,
+              borderRadius: '4px',
+              color: activeTab === 'auctions' ? '#ffffff' : '#a0a0a0',
               fontWeight: '600',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
-              transition: 'all 0.3s ease'
+              transition: 'all 0.2s ease',
+              fontFamily: 'monospace',
+              fontSize: '0.9rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px'
             }}
           >
-            <Gavel size={20} />
+            <Gavel size={16} />
             Auctions ({filteredAuctions.length})
           </button>
         </motion.div>
@@ -311,18 +353,21 @@ const TradingMarketplace = ({ user }) => {
             marginBottom: '1.5rem',
             flexWrap: 'wrap',
             alignItems: 'center',
-            padding: '0 2rem'
+            padding: '0 2rem',
+            background: 'rgba(15, 15, 20, 0.6)',
+            padding: '1.5rem 2rem',
+            borderRadius: '8px',
+            border: '1px solid rgba(100, 100, 110, 0.2)'
           }}
         >
           {/* Search */}
           <div style={{ position: 'relative', flex: '1', minWidth: '300px' }}>
-            <Search size={20} style={{
+            <Search size={18} style={{
               position: 'absolute',
               left: '1rem',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: '#666666',
-              opacity: 0.7
+              color: '#666666'
             }} />
             <input
               type="text"
@@ -331,73 +376,100 @@ const TradingMarketplace = ({ user }) => {
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
                 width: '100%',
-                padding: '1rem 1rem 1rem 3rem',
-                background: 'rgba(20, 20, 25, 0.8)',
-                border: '1px solid rgba(100, 100, 110, 0.3)',
-                borderRadius: '12px',
+                padding: '0.875rem 1rem 0.875rem 2.75rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
                 color: '#ffffff',
-                fontSize: '0.95rem',
-                outline: 'none'
+                fontSize: '0.9rem',
+                outline: 'none',
+                fontFamily: 'monospace',
+                transition: 'border-color 0.3s ease'
               }}
+              onFocus={(e) => e.target.style.borderColor = 'rgba(100, 100, 110, 0.8)'}
+              onBlur={(e) => e.target.style.borderColor = 'rgba(100, 100, 110, 0.4)'}
             />
           </div>
 
           {/* Filters */}
-          <select
-            value={filters.projectType}
-            onChange={(e) => setFilters({ ...filters, projectType: e.target.value })}
-            style={{
-              padding: '1rem',
-              background: 'rgba(20, 20, 25, 0.8)',
-              border: '1px solid rgba(100, 100, 110, 0.3)',
-              borderRadius: '8px',
-              color: '#ffffff',
-              minWidth: '150px'
-            }}
-          >
-            <option value="all">All Types</option>
-            <option value="solar">Solar</option>
-            <option value="wind">Wind</option>
-            <option value="forest">Forest</option>
-            <option value="reforestation">Reforestation</option>
-            <option value="biomass">Biomass</option>
-          </select>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <select
+              value={filters.projectType}
+              onChange={(e) => setFilters({ ...filters, projectType: e.target.value })}
+              style={{
+                padding: '0.875rem 1rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
+                color: '#ffffff',
+                minWidth: '140px',
+                fontSize: '0.9rem',
+                fontFamily: 'monospace',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="all">ALL TYPES</option>
+              <option value="solar">SOLAR</option>
+              <option value="wind">WIND</option>
+              <option value="forest">FOREST</option>
+              <option value="reforestation">REFORESTATION</option>
+              <option value="biomass">BIOMASS</option>
+            </select>
 
-          <select
-            value={filters.priceRange}
-            onChange={(e) => setFilters({ ...filters, priceRange: e.target.value })}
-            style={{
-              padding: '1rem',
-              background: 'rgba(20, 20, 25, 0.8)',
-              border: '1px solid rgba(100, 100, 110, 0.3)',
-              borderRadius: '8px',
-              color: '#ffffff',
-              minWidth: '150px'
-            }}
-          >
-            <option value="all">All Prices</option>
-            <option value="low">Under $25</option>
-            <option value="mid">$25 - $30</option>
-            <option value="high">$30+</option>
-          </select>
+            <select
+              value={filters.priceRange}
+              onChange={(e) => setFilters({ ...filters, priceRange: e.target.value })}
+              style={{
+                padding: '0.875rem 1rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
+                color: '#ffffff',
+                minWidth: '140px',
+                fontSize: '0.9rem',
+                fontFamily: 'monospace',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="all">ALL PRICES</option>
+              <option value="low">UNDER $25</option>
+              <option value="mid">$25 - $30</option>
+              <option value="high">$30+</option>
+            </select>
 
-          <select
-            value={filters.sortBy}
-            onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
-            style={{
-              padding: '1rem',
-              background: 'rgba(20, 20, 25, 0.8)',
-              border: '1px solid rgba(100, 100, 110, 0.3)',
-              borderRadius: '8px',
-              color: '#ffffff',
-              minWidth: '150px'
-            }}
-          >
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="amount_desc">Amount: High to Low</option>
-            <option value="newest">Newest First</option>
-          </select>
+            <select
+              value={filters.sortBy}
+              onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
+              style={{
+                padding: '0.875rem 1rem',
+                background: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(100, 100, 110, 0.4)',
+                borderRadius: '6px',
+                color: '#ffffff',
+                minWidth: '140px',
+                fontSize: '0.9rem',
+                fontFamily: 'monospace',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="price_asc">PRICE: LOW-HIGH</option>
+              <option value="price_desc">PRICE: HIGH-LOW</option>
+              <option value="amount_desc">AMOUNT: HIGH-LOW</option>
+              <option value="newest">NEWEST FIRST</option>
+            </select>
+
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              color: '#a0a0a0',
+              fontSize: '0.8rem',
+              fontFamily: 'monospace'
+            }}>
+              <Filter size={16} />
+              FILTERS
+            </div>
+          </div>
         </motion.div>
 
         {/* Content based on active tab */}
@@ -418,19 +490,27 @@ const TradingMarketplace = ({ user }) => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 + index * 0.05 }}
-                  whileHover={{ x: 5 }}
                   style={{
-                    background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
-                    border: '1px solid rgba(100, 100, 110, 0.3)',
-                    borderRadius: '12px',
-                    padding: '1rem 1.5rem',
-                    marginBottom: '0.75rem',
+                    background: 'rgba(10, 10, 15, 0.9)',
+                    border: '1px solid rgba(100, 100, 110, 0.2)',
+                    borderRadius: '4px',
+                    padding: '1rem 1.25rem',
+                    marginBottom: '0.5rem',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '1.5rem',
+                    gap: '1.25rem',
                     position: 'relative',
                     overflow: 'hidden',
-                    transition: 'all 0.3s ease'
+                    transition: 'all 0.2s ease',
+                    fontFamily: 'monospace'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.borderColor = 'rgba(100, 100, 110, 0.5)';
+                    e.target.style.background = 'rgba(15, 15, 20, 0.95)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.borderColor = 'rgba(100, 100, 110, 0.2)';
+                    e.target.style.background = 'rgba(10, 10, 15, 0.9)';
                   }}
                 >
                   {/* Credit Icon */}
@@ -459,8 +539,8 @@ const TradingMarketplace = ({ user }) => {
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        <Star size={14} style={{ color: '#ffaa00', fill: '#ffaa00' }} />
-                        <span style={{ color: '#ffaa00', fontSize: '0.85rem', fontWeight: '600' }}>
+                        <Star size={14} style={{ color: '#666666', fill: '#666666' }} />
+                        <span style={{ color: '#b0b0b0', fontSize: '0.85rem', fontWeight: '600' }}>
                           {listing.sellerRating}
                         </span>
                       </div>
@@ -583,19 +663,27 @@ const TradingMarketplace = ({ user }) => {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.3 + index * 0.05 }}
-                  whileHover={{ x: 5 }}
                   style={{
-                    background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
-                    border: '1px solid rgba(100, 100, 110, 0.3)',
-                    borderRadius: '12px',
-                    padding: '1rem 1.5rem',
-                    marginBottom: '0.75rem',
+                    background: 'rgba(10, 10, 15, 0.9)',
+                    border: '1px solid rgba(100, 100, 110, 0.2)',
+                    borderRadius: '4px',
+                    padding: '1rem 1.25rem',
+                    marginBottom: '0.5rem',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '1.5rem',
+                    gap: '1.25rem',
                     position: 'relative',
                     overflow: 'hidden',
-                    transition: 'all 0.3s ease'
+                    transition: 'all 0.2s ease',
+                    fontFamily: 'monospace'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.borderColor = 'rgba(100, 100, 110, 0.5)';
+                    e.target.style.background = 'rgba(15, 15, 20, 0.95)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.borderColor = 'rgba(100, 100, 110, 0.2)';
+                    e.target.style.background = 'rgba(10, 10, 15, 0.9)';
                   }}
                 >
                   {/* Auction Icon */}
@@ -632,8 +720,8 @@ const TradingMarketplace = ({ user }) => {
                         borderRadius: '4px',
                         border: '1px solid rgba(255, 170, 0, 0.3)'
                       }}>
-                        <Gavel size={12} style={{ color: '#ffaa00' }} />
-                        <span style={{ color: '#ffaa00', fontSize: '0.7rem', fontWeight: '600' }}>
+                        <Gavel size={12} style={{ color: '#666666' }} />
+                        <span style={{ color: '#b0b0b0', fontSize: '0.7rem', fontWeight: '600' }}>
                           AUCTION
                         </span>
                       </div>

@@ -2,23 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Search, 
-  Filter, 
-  TrendingUp,
-  TrendingDown,
-  ShoppingCart,
-  Eye,
-  Star,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  Users,
-  Zap,
-  Award,
-  Leaf,
-  Gavel,
-  Timer,
-  ArrowUpRight,
-  ArrowDownRight
+  Filter
 } from 'lucide-react';
 import { formatCurrency, formatNumber, formatChartValue } from '../utils/formatNumbers';
 
@@ -156,16 +140,7 @@ const TradingMarketplace = ({ user }) => {
     setAuctions(sampleAuctions);
   }, []);
 
-  const getProjectIcon = (type) => {
-    switch (type.toLowerCase()) {
-      case 'solar': return <Zap size={18} style={{ color: '#666666' }} />;
-      case 'wind': return <Zap size={18} style={{ color: '#666666' }} />;
-      case 'forest': return <Award size={18} style={{ color: '#666666' }} />;
-      case 'reforestation': return <Award size={18} style={{ color: '#666666' }} />;
-      case 'biomass': return <TrendingUp size={18} style={{ color: '#666666' }} />;
-      default: return <Leaf size={18} style={{ color: '#666666' }} />;
-    }
-  };
+  // Icons removed for a cleaner, professional marketplace
 
   const filteredListings = listings.filter(listing => {
     const matchesSearch = listing.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -242,7 +217,6 @@ const TradingMarketplace = ({ user }) => {
                 margin: '0 0 0.5rem 0',
                 letterSpacing: '1px'
               }}>
-                TRADING MARKETPLACE
               </h1>
               <p style={{ 
                 color: '#a0a0a0', 
@@ -311,7 +285,6 @@ const TradingMarketplace = ({ user }) => {
               letterSpacing: '0.5px'
             }}
           >
-            <ShoppingCart size={16} />
             Direct Trading ({filteredListings.length})
           </button>
           
@@ -337,7 +310,6 @@ const TradingMarketplace = ({ user }) => {
               letterSpacing: '0.5px'
             }}
           >
-            <Gavel size={16} />
             Auctions ({filteredAuctions.length})
           </button>
         </motion.div>
@@ -513,10 +485,8 @@ const TradingMarketplace = ({ user }) => {
                     e.target.style.background = 'rgba(10, 10, 15, 0.9)';
                   }}
                 >
-                  {/* Credit Icon */}
-                  <div style={{ fontSize: '2rem', minWidth: '3rem' }}>
-                    {listing.image}
-                  </div>
+                  {/* Icon removed */}
+                  <div style={{ minWidth: '3rem' }} />
 
                   {/* Credit Info */}
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -532,17 +502,11 @@ const TradingMarketplace = ({ user }) => {
                       }}>
                         {listing.creditId}
                       </h3>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        {getProjectIcon(listing.projectType)}
-                        <span style={{ color: '#b0b0b0', fontSize: '0.85rem' }}>
-                          {listing.projectType}
-                        </span>
+                      <div style={{ color: '#b0b0b0', fontSize: '0.85rem' }}>
+                        {listing.projectType}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        <Star size={14} style={{ color: '#666666', fill: '#666666' }} />
-                        <span style={{ color: '#b0b0b0', fontSize: '0.85rem', fontWeight: '600' }}>
-                          {listing.sellerRating}
-                        </span>
+                      <div style={{ color: '#b0b0b0', fontSize: '0.85rem', fontWeight: '600' }}>
+                        Rating: {listing.sellerRating}
                       </div>
                     </div>
 
@@ -558,18 +522,9 @@ const TradingMarketplace = ({ user }) => {
                         color: '#a0a0a0',
                         flexWrap: 'wrap'
                       }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <span>📍</span>
-                          {listing.location}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <span>📅</span>
-                          {listing.vintageYear}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <CheckCircle2 size={12} />
-                          {listing.verification}
-                        </div>
+                        <div>{listing.location}</div>
+                        <div>{listing.vintageYear}</div>
+                        <div>{listing.verification}</div>
                         <div style={{ color: '#b0b0b0' }}>
                           {listing.sellerName}
                         </div>
@@ -617,40 +572,55 @@ const TradingMarketplace = ({ user }) => {
                   <div style={{ display: 'flex', gap: '0.5rem', minWidth: '140px' }}>
                     <button
                       style={{
-                        padding: '0.5rem 1rem',
-                        background: 'rgba(255, 255, 255, 0.1)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                        borderRadius: '8px',
-                        color: '#ffffff',
+                        padding: '0.5rem 0.75rem',
+                        background: 'rgba(100, 100, 110, 0.2)',
+                        border: '1px solid rgba(100, 100, 110, 0.4)',
+                        borderRadius: '4px',
+                        color: '#a0a0a0',
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        fontSize: '0.85rem'
+                        fontSize: '0.75rem',
+                        fontFamily: 'monospace',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(100, 100, 110, 0.3)';
+                        e.target.style.color = '#ffffff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(100, 100, 110, 0.2)';
+                        e.target.style.color = '#a0a0a0';
                       }}
                     >
-                      <Eye size={14} />
-                      Details
+                      VIEW
                     </button>
                     
                     <button
                       onClick={() => handlePurchase(listing, listing.minPurchase)}
                       style={{
-                        padding: '0.5rem 1rem',
-                        background: 'linear-gradient(135deg, #2d7c2d 0%, #1e5a1e 100%)',
-                        border: 'none',
-                        borderRadius: '8px',
-                        color: '#ffffff',
+                        padding: '0.5rem 0.75rem',
+                        background: 'rgba(45, 124, 45, 0.2)',
+                        border: '1px solid rgba(45, 124, 45, 0.5)',
+                        borderRadius: '4px',
+                        color: '#2d7c2d',
                         fontWeight: '700',
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        fontFamily: 'Orbitron, monospace',
-                        fontSize: '0.85rem'
+                        fontFamily: 'monospace',
+                        fontSize: '0.75rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(45, 124, 45, 0.3)';
+                        e.target.style.color = '#ffffff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(45, 124, 45, 0.2)';
+                        e.target.style.color = '#2d7c2d';
                       }}
                     >
-                      <ShoppingCart size={14} />
                       BUY
                     </button>
                   </div>
@@ -686,10 +656,8 @@ const TradingMarketplace = ({ user }) => {
                     e.target.style.background = 'rgba(10, 10, 15, 0.9)';
                   }}
                 >
-                  {/* Auction Icon */}
-                  <div style={{ fontSize: '2rem', minWidth: '3rem' }}>
-                    {auction.image}
-                  </div>
+                  {/* Icon removed */}
+                  <div style={{ minWidth: '3rem' }} />
 
                   {/* Auction Info */}
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -706,13 +674,10 @@ const TradingMarketplace = ({ user }) => {
                         {auction.creditId}
                       </h3>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        {getProjectIcon(auction.projectType)}
-                        <span style={{ color: '#b0b0b0', fontSize: '0.85rem' }}>
-                          {auction.projectType}
-                        </span>
+                        <span style={{ color: '#b0b0b0', fontSize: '0.85rem' }}>{auction.projectType}</span>
                       </div>
                       <div style={{ 
-                        display: 'flex', 
+                        display: 'inline-flex', 
                         alignItems: 'center', 
                         gap: '0.25rem',
                         background: 'rgba(255, 170, 0, 0.1)',
@@ -720,7 +685,6 @@ const TradingMarketplace = ({ user }) => {
                         borderRadius: '4px',
                         border: '1px solid rgba(255, 170, 0, 0.3)'
                       }}>
-                        <Gavel size={12} style={{ color: '#666666' }} />
                         <span style={{ color: '#b0b0b0', fontSize: '0.7rem', fontWeight: '600' }}>
                           AUCTION
                         </span>
@@ -739,18 +703,9 @@ const TradingMarketplace = ({ user }) => {
                         color: '#a0a0a0',
                         flexWrap: 'wrap'
                       }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <span>📍</span>
-                          {auction.location}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <span>📅</span>
-                          {auction.vintageYear}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <CheckCircle2 size={12} />
-                          {auction.verification}
-                        </div>
+                        <div>{auction.location}</div>
+                        <div>{auction.vintageYear}</div>
+                        <div>{auction.verification}</div>
                         <div style={{ color: '#b0b0b0' }}>
                           {auction.sellerName}
                         </div>
@@ -794,40 +749,55 @@ const TradingMarketplace = ({ user }) => {
                   <div style={{ display: 'flex', gap: '0.5rem', minWidth: '140px' }}>
                     <button
                       style={{
-                        padding: '0.5rem 1rem',
-                        background: 'rgba(255, 255, 255, 0.1)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                        borderRadius: '8px',
-                        color: '#ffffff',
+                        padding: '0.5rem 0.75rem',
+                        background: 'rgba(100, 100, 110, 0.2)',
+                        border: '1px solid rgba(100, 100, 110, 0.4)',
+                        borderRadius: '4px',
+                        color: '#a0a0a0',
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        fontSize: '0.85rem'
+                        fontSize: '0.75rem',
+                        fontFamily: 'monospace',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(100, 100, 110, 0.3)';
+                        e.target.style.color = '#ffffff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(100, 100, 110, 0.2)';
+                        e.target.style.color = '#a0a0a0';
                       }}
                     >
-                      <Eye size={14} />
-                      Details
+                      VIEW
                     </button>
                     
                     <button
                       onClick={() => handleBid(auction, auction.minBid + auction.bidIncrement)}
                       style={{
-                        padding: '0.5rem 1rem',
-                        background: 'linear-gradient(135deg, #ff6600 0%, #cc5500 100%)',
-                        border: 'none',
-                        borderRadius: '8px',
-                        color: '#ffffff',
+                        padding: '0.5rem 0.75rem',
+                        background: 'rgba(45, 124, 45, 0.2)',
+                        border: '1px solid rgba(45, 124, 45, 0.5)',
+                        borderRadius: '4px',
+                        color: '#2d7c2d',
                         fontWeight: '700',
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        fontFamily: 'Orbitron, monospace',
-                        fontSize: '0.85rem'
+                        fontFamily: 'monospace',
+                        fontSize: '0.75rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(45, 124, 45, 0.3)';
+                        e.target.style.color = '#ffffff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(45, 124, 45, 0.2)';
+                        e.target.style.color = '#2d7c2d';
                       }}
                     >
-                      <Gavel size={14} />
                       BID
                     </button>
                   </div>

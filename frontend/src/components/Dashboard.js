@@ -193,7 +193,7 @@ const Dashboard = ({ user, onLogout }) => {
                   transition: 'all 0.3s ease',
                   fontWeight: activeSection === item.id ? '600' : '500',
                   fontSize: '0.9rem',
-                  fontFamily: activeSection === item.id ? 'Orbitron, monospace' : 'inherit',
+                  fontFamily: 'inherit',
                   marginBottom: '0.25rem',
                   textAlign: 'left'
                 }}

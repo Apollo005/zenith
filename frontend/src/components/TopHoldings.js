@@ -10,6 +10,55 @@ const COLORS = ['#2d7c2d', '#1e5a1e', '#3fa83f', '#4db34d', '#1a4a1a'];
 const TopHoldings = ({ data }) => {
   if (!data || !data.holdings) return null;
 
+  const generateSparklineValues = (seed) => {
+    // Deterministic tiny series for UI only
+    const values = [];
+    let v = (seed % 7) + 8; // base
+    for (let i = 0; i < 12; i++) {
+      // pseudo-random walk
+      v = v + (((seed * (i + 3)) % 5) - 2);
+      values.push(Math.max(4, v));
+    }
+    return values;
+  };
+
+  const buildSparklinePath = (values, width = 100, height = 30, padding = 2) => {
+    if (!values || values.length === 0) return '';
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+    const span = Math.max(1, maxV - minV);
+    const stepX = (width - padding * 2) / (values.length - 1);
+    const points = values.map((v, i) => {
+      const x = padding + i * stepX;
+      const y = height - padding - ((v - minV) / span) * (height - padding * 2);
+      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+    });
+    return points.join(' ');
+  };
+
+  const buildProjectionPath = (values, width = 100, height = 30, padding = 2, extendPoints = 3) => {
+    if (!values || values.length < 2) return '';
+    const minV = Math.min(...values);
+    const maxV = Math.max(...values);
+    const span = Math.max(1, maxV - minV);
+    const stepX = (width - padding * 2) / (values.length - 1);
+    const last = values[values.length - 1];
+    const prev = values[values.length - 2];
+    const slope = last - prev;
+    const proj = [];
+    for (let i = 1; i <= extendPoints; i++) {
+      proj.push(last + slope * i * 0.7);
+    }
+    const all = [...values, ...proj];
+    const startIndex = values.length - 1;
+    const path = proj.map((v, idx) => {
+      const x = padding + (startIndex + 1 + idx) * stepX;
+      const y = height - padding - ((v - minV) / span) * (height - padding * 2);
+      return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
+    });
+    return path.join(' ');
+  };
+
   return (
     <div style={{ 
       height: '100%',
@@ -107,6 +156,8 @@ const TopHoldings = ({ data }) => {
                 {holding.gainLoss >= 0 ? '+' : ''}{holding.gainLoss.toFixed(1)}% since purchase
               </div>
             )}
+
+            {/* Sparkline removed per request; graphs will live in Portfolio holdings cards */}
           </motion.div>
         ))}
       </div>

@@ -2,16 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Search, 
-  Filter, 
-  MapPin, 
-  Calendar, 
-  Award, 
-  Zap, 
-  TrendingUp,
-  ShoppingCart,
-  Eye,
-  Star,
-  CheckCircle2
+  Filter
 } from 'lucide-react';
 import { formatCurrency, formatNumber, formatChartValue } from '../utils/formatNumbers';
 
@@ -132,18 +123,7 @@ const Marketplace = ({ user }) => {
     setListings(sampleListings);
   }, []);
 
-  const getProjectIcon = (type) => {
-    switch (type.toLowerCase()) {
-      case 'solar': return <Zap size={16} style={{ color: '#666666' }} />;
-      case 'wind': return <Zap size={16} style={{ color: '#666666' }} />;
-      case 'forest': return <Award size={16} style={{ color: '#666666' }} />;
-      case 'reforestation': return <Award size={16} style={{ color: '#666666' }} />;
-      case 'biomass': return <TrendingUp size={16} style={{ color: '#666666' }} />;
-      case 'hydro': return <Zap size={16} style={{ color: '#666666' }} />;
-      case 'mangrove': return <Award size={16} style={{ color: '#666666' }} />;
-      default: return <TrendingUp size={16} style={{ color: '#666666' }} />;
-    }
-  };
+  // Icons removed for a cleaner, professional marketplace
 
   const filteredListings = listings.filter(listing => {
     const matchesSearch = listing.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -197,7 +177,6 @@ const Marketplace = ({ user }) => {
                 margin: '0 0 0.5rem 0',
                 letterSpacing: '1px'
               }}>
-                PROJECT MARKETPLACE
               </h1>
               <p style={{ 
                 color: '#a0a0a0', 
@@ -382,10 +361,8 @@ const Marketplace = ({ user }) => {
                   e.target.style.background = 'rgba(10, 10, 15, 0.9)';
                 }}
               >
-                {/* Project Icon */}
-                <div style={{ fontSize: '2rem', minWidth: '3rem' }}>
-                  {listing.image}
-                </div>
+                {/* Icon removed */}
+                <div style={{ minWidth: '3rem' }} />
 
                 {/* Project Info */}
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -402,17 +379,11 @@ const Marketplace = ({ user }) => {
                     }}>
                       {listing.projectName}
                     </h3>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      {getProjectIcon(listing.projectType)}
-                      <span style={{ color: '#a0a0a0', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        {listing.projectType}
-                      </span>
+                    <div style={{ color: '#a0a0a0', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      {listing.projectType}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <Star size={12} style={{ color: '#666666', fill: '#666666' }} />
-                      <span className="crypto-number" style={{ color: '#a0a0a0', fontSize: '0.8rem', fontWeight: '600' }}>
-                        {listing.rating}
-                      </span>
+                    <div style={{ color: '#a0a0a0', fontSize: '0.8rem', fontWeight: '600' }}>
+                      Rating: {listing.rating}
                     </div>
                   </div>
 
@@ -424,18 +395,9 @@ const Marketplace = ({ user }) => {
                     color: '#808080',
                     flexWrap: 'wrap'
                   }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <MapPin size={10} />
-                      {listing.location}
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <Calendar size={10} />
-                      {listing.vintageYear}
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                      <CheckCircle2 size={10} />
-                      {listing.verification}
-                    </div>
+                    <div>{listing.location}</div>
+                    <div>{listing.vintageYear}</div>
+                    <div>{listing.verification}</div>
                     <div style={{ color: '#a0a0a0' }}>
                       {listing.sellerName}
                     </div>
@@ -508,9 +470,6 @@ const Marketplace = ({ user }) => {
                       borderRadius: '4px',
                       color: '#a0a0a0',
                       cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
                       fontSize: '0.75rem',
                       fontFamily: 'monospace',
                       textTransform: 'uppercase',
@@ -526,7 +485,6 @@ const Marketplace = ({ user }) => {
                       e.target.style.color = '#a0a0a0';
                     }}
                   >
-                    <Eye size={12} />
                     VIEW
                   </button>
                   
@@ -540,9 +498,6 @@ const Marketplace = ({ user }) => {
                       color: '#2d7c2d',
                       fontWeight: '700',
                       cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
                       fontFamily: 'monospace',
                       fontSize: '0.75rem',
                       textTransform: 'uppercase',
@@ -558,7 +513,6 @@ const Marketplace = ({ user }) => {
                       e.target.style.color = '#2d7c2d';
                     }}
                   >
-                    <ShoppingCart size={12} />
                     BUY
                   </button>
                 </div>

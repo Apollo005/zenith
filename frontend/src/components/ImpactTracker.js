@@ -13,7 +13,53 @@ import {
   Factory,
   Clock
 } from 'lucide-react';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from 'recharts';
 import { formatCryptoNumber } from '../utils/formatNumbers';
+
+// Custom tooltip for progress charts
+const CustomProgressTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    const isProjected = data.isProjection;
+    const progressValue = payload[0].value;
+    
+    return (
+      <div style={{
+        background: 'rgba(0, 0, 0, 0.9)',
+        border: '1px solid rgba(0, 255, 136, 0.3)',
+        borderRadius: '0.5rem',
+        padding: '0.75rem',
+        backdropFilter: 'blur(10px)'
+      }}>
+        <p style={{ margin: '0 0 0.5rem 0', color: '#ffffff', fontWeight: '600' }}>
+          Day {label} {isProjected && '(Projected)'}
+        </p>
+        <p style={{ margin: '0', color: isProjected ? '#888888' : '#00ff88' }}>
+          Progress: {progressValue}%
+        </p>
+        {data.sequestration && (
+          <p style={{ margin: '0', color: '#a0a0a0', fontSize: '0.9rem' }}>
+            Sequestration: {data.sequestration} tons/day
+          </p>
+        )}
+        {isProjected && (
+          <p style={{ margin: '0', color: '#666666', fontSize: '0.8rem', fontStyle: 'italic' }}>
+            Projected based on current trend
+          </p>
+        )}
+      </div>
+    );
+  }
+  return null;
+};
 
 const ImpactTracker = ({ user }) => {
   const [impactData, setImpactData] = useState(null);
@@ -125,6 +171,48 @@ const ImpactTracker = ({ user }) => {
       }
     };
   };
+
+  // Generate progress chart data for each project (30-day timeline)
+  const generateProgressChartData = (projectId, currentProgress) => {
+    const days = 30;
+    const data = [];
+    const baseProgress = Math.max(0, currentProgress - 25); // Start 25% back from current
+    
+    for (let i = 0; i < days; i++) {
+      const dayProgress = baseProgress + (currentProgress - baseProgress) * (i / (days - 1));
+      const variance = (Math.sin(projectId * i * 0.3) + Math.random() * 0.5 - 0.25) * 2;
+      const progress = Math.max(0, Math.min(100, dayProgress + variance));
+      const sequestration = Math.random() * 20 + 40; // Daily sequestration tons
+      
+      data.push({
+        day: i + 1,
+        progress: Math.round(progress * 10) / 10,
+        sequestration: Math.round(sequestration * 10) / 10,
+        actualProgress: Math.round(progress * 10) / 10, // For historical data
+        projectedProgress: null // No projection for historical data
+      });
+    }
+    
+    // Add projection for next 10 days
+    const lastProgress = data[data.length - 1].progress;
+    const slope = Math.max(-2, Math.min(3, (lastProgress - data[data.length - 5].progress) / 5));
+    
+    for (let i = 0; i < 10; i++) {
+      const projectedProgress = Math.max(0, Math.min(100, lastProgress + slope * (i + 1)));
+      data.push({
+        day: days + i + 1,
+        progress: Math.round(projectedProgress * 10) / 10,
+        sequestration: Math.round((Math.random() * 15 + 35) * 10) / 10,
+        actualProgress: null, // No actual data for projections
+        projectedProgress: Math.round(projectedProgress * 10) / 10,
+        isProjection: true
+      });
+    }
+    
+    return data;
+  };
+
+  // Removed unused sparkline helpers (now using Recharts)
 
   useEffect(() => {
     const loadData = () => {
@@ -471,57 +559,97 @@ const ImpactTracker = ({ user }) => {
                 </div>
               </div>
 
-              {/* Progress Bar */}
-              <div style={{ marginBottom: '0.5rem' }}>
+              {/* Progress is now shown in the interactive chart below */}
+
+              {/* Interactive Progress Chart - Dashboard Style */}
+              <div style={{ 
+                marginTop: '0.5rem', 
+                background: 'rgba(0,0,0,0.4)', 
+                borderRadius: '8px', 
+                padding: '0.75rem',
+                height: '180px'
+              }}>
                 <div style={{ 
                   display: 'flex', 
-                  justifyContent: 'space-between',
-                  marginBottom: '0.25rem'
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  marginBottom: '0.5rem'
                 }}>
                   <span style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>
                     Project Progress
                   </span>
-                  <span className="crypto-number" style={{ color: '#ffffff', fontSize: '0.8rem', fontWeight: '600' }}>
+                  <span className="crypto-number" style={{ color: project.color, fontSize: '0.8rem', fontWeight: '600' }}>
                     {formatCryptoNumber((project.totalSequestration / 50000) * 100, 1)}%
                   </span>
                 </div>
-                <div style={{
-                  width: '100%',
-                  height: '6px',
-                  background: 'rgba(100, 100, 110, 0.2)',
-                  borderRadius: '3px',
-                  overflow: 'hidden'
-                }}>
-                  <div style={{
-                    width: `${Math.min((project.totalSequestration / 50000) * 100, 100)}%`,
-                    height: '100%',
-                    background: `linear-gradient(90deg, ${project.color}, ${project.color}80)`,
-                    borderRadius: '3px',
-                    transition: 'width 0.3s ease'
-                  }} />
-                </div>
-              </div>
-
-              {/* Real-time Indicator */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.5rem',
-                background: 'rgba(45, 124, 45, 0.1)',
-                border: '1px solid rgba(45, 124, 45, 0.3)',
-                borderRadius: '6px',
-                fontSize: '0.8rem',
-                color: '#2d7c2d'
-              }}>
-                <div style={{
-                  width: '8px',
-                  height: '8px',
-                  background: '#2d7c2d',
-                  borderRadius: '50%',
-                  animation: 'pulse 2s infinite'
-                }} />
-                Live Data Stream
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart 
+                    data={generateProgressChartData(project.id.length, (project.totalSequestration / 50000) * 100)}
+                    margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                  >
+                    <CartesianGrid 
+                      strokeDasharray="3 3" 
+                      stroke="rgba(255, 255, 255, 0.1)" 
+                      horizontal={true}
+                      vertical={false}
+                    />
+                    <XAxis 
+                      dataKey="day" 
+                      stroke="#a0a0a0"
+                      fontSize={10}
+                      tickLine={false}
+                      axisLine={false}
+                      domain={[1, 40]}
+                      tickFormatter={(value) => value <= 30 ? `Day ${value}` : `+${value - 30}`}
+                    />
+                    <YAxis 
+                      stroke="#a0a0a0"
+                      fontSize={10}
+                      tickLine={false}
+                      axisLine={false}
+                      domain={[0, 100]}
+                      tickFormatter={(value) => `${value}%`}
+                    />
+                    <Tooltip content={<CustomProgressTooltip />} />
+                    {/* Historical/Actual Progress Line */}
+                    <Line
+                      type="monotone"
+                      dataKey="actualProgress"
+                      stroke={project.color}
+                      strokeWidth={2}
+                      dot={false}
+                      connectNulls={false}
+                      activeDot={{ 
+                        r: 4, 
+                        fill: project.color, 
+                        stroke: '#ffffff', 
+                        strokeWidth: 2 
+                      }}
+                      isAnimationActive={true}
+                      animationBegin={200}
+                      animationDuration={800}
+                    />
+                    {/* Projected Progress Line */}
+                    <Line
+                      type="monotone"
+                      dataKey="projectedProgress"
+                      stroke="#888888"
+                      strokeWidth={1.5}
+                      strokeDasharray="5 5"
+                      dot={false}
+                      connectNulls={false}
+                      activeDot={{ 
+                        r: 3, 
+                        fill: '#888888', 
+                        stroke: '#ffffff', 
+                        strokeWidth: 1 
+                      }}
+                      isAnimationActive={true}
+                      animationBegin={600}
+                      animationDuration={400}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
             </motion.div>
           ))}

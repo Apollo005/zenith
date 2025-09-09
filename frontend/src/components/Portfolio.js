@@ -104,16 +104,9 @@ const Portfolio = ({ user }) => {
     );
   };
 
-  const getProjectIcon = (type) => {
-    const iconMap = {
-      'Forest': '🌳',
-      'Solar': '☀️',
-      'Wind': '💨',
-      'Reforestation': '🌱',
-      'Biomass': '🔥'
-    };
-    return iconMap[type] || '🌍';
-  };
+  // Icons removed for holdings header (cleaner look)
+
+  // Removed local sparkline helpers (graphs not shown in holdings)
 
   return (
     <div style={{ 
@@ -311,7 +304,6 @@ const Portfolio = ({ user }) => {
               >
                 {/* Project Header */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                  <span style={{ fontSize: '1.5rem' }}>{getProjectIcon(holding.projectType)}</span>
                   <div style={{ flex: 1 }}>
                     <h3 style={{ 
                       margin: 0, 
@@ -391,47 +383,71 @@ const Portfolio = ({ user }) => {
                   </div>
                 </div>
 
+
                 {/* Actions */}
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button
                     onClick={() => handleRetireCredits(holding, 100)}
                     style={{
                       flex: 1,
-                      padding: '0.75rem',
-                      background: 'rgba(255, 170, 0, 0.1)',
-                      border: '1px solid rgba(255, 170, 0, 0.3)',
-                      borderRadius: '8px',
-                      color: '#ffaa00',
-                      fontWeight: '600',
+                      padding: '0.5rem 0.75rem',
+                      background: 'rgba(100, 100, 110, 0.2)',
+                      border: '1px solid rgba(100, 100, 110, 0.4)',
+                      borderRadius: '4px',
+                      color: '#a0a0a0',
                       cursor: 'pointer',
+                      fontSize: '0.75rem',
+                      fontFamily: 'monospace',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                      transition: 'all 0.2s ease',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '0.5rem'
                     }}
+                    onMouseEnter={(e) => {
+                      e.target.style.background = 'rgba(100, 100, 110, 0.3)';
+                      e.target.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.background = 'rgba(100, 100, 110, 0.2)';
+                      e.target.style.color = '#a0a0a0';
+                    }}
                   >
-                    <Award size={16} />
                     RETIRE
                   </button>
-                  
+
                   <button
                     onClick={() => handleSell(holding, 100)}
                     style={{
                       flex: 1,
-                      padding: '0.75rem',
-                      background: 'linear-gradient(135deg, #2d7c2d 0%, #1e5a1e 100%)',
-                      border: 'none',
-                      borderRadius: '8px',
-                      color: '#ffffff',
+                      padding: '0.5rem 0.75rem',
+                      background: 'rgba(45, 124, 45, 0.2)',
+                      border: '1px solid rgba(45, 124, 45, 0.5)',
+                      borderRadius: '4px',
+                      color: '#2d7c2d',
                       fontWeight: '700',
                       cursor: 'pointer',
+                      fontFamily: 'monospace',
+                      fontSize: '0.75rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                      transition: 'all 0.2s ease',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '0.5rem'
                     }}
+                    onMouseEnter={(e) => {
+                      e.target.style.background = 'rgba(45, 124, 45, 0.3)';
+                      e.target.style.color = '#ffffff';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.background = 'rgba(45, 124, 45, 0.2)';
+                      e.target.style.color = '#2d7c2d';
+                    }}
                   >
-                    <TrendingUp size={16} />
                     SELL
                   </button>
                 </div>

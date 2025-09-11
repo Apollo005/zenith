@@ -16,12 +16,14 @@ import {
   Home,
   Store,
   BarChart3,
-  Globe
+  Globe,
+  ArrowLeftRight
 } from 'lucide-react';
 import PriceChart from './charts/PriceChart';
 import TopHoldings from './TopHoldings';
 import Marketplace from './Marketplace';
 import TradingMarketplace from './TradingMarketplace';
+import CrossAssetTrading from './CrossAssetTrading';
 import ImpactTracker from './ImpactTracker';
 import Portfolio from './Portfolio';
 import ESGTracking from './ESGTracking';
@@ -86,7 +88,8 @@ const Dashboard = ({ user, onLogout }) => {
       title: 'Marketplace',
       items: [
         { id: 'marketplace', label: 'Project Marketplace', icon: Store },
-        { id: 'trading', label: 'Trading Marketplace', icon: TrendingUp }
+        { id: 'trading', label: 'Trading Marketplace', icon: TrendingUp },
+        { id: 'crossasset', label: 'Cross-Asset Trading', icon: ArrowLeftRight }
       ]
     },
     {
@@ -385,6 +388,17 @@ const Dashboard = ({ user, onLogout }) => {
         <Sidebar />
         <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
           <TradingMarketplace user={user} />
+        </div>
+      </div>
+    );
+  }
+
+  if (activeSection === 'crossasset') {
+    return (
+      <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
+        <Sidebar />
+        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'auto' }}>
+          <CrossAssetTrading user={user} />
         </div>
       </div>
     );

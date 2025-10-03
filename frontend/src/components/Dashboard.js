@@ -1,35 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Leaf, 
   TrendingUp, 
   DollarSign, 
   Users, 
   RefreshCw,
   LogOut,
   User,
-  Briefcase,
-  Shield,
   Settings,
   ChevronDown,
-  Coins,
   Home,
-  Store,
   BarChart3,
   Globe,
-  ArrowLeftRight
+  MapPin,
+  Zap,
+  Fuel
 } from 'lucide-react';
 import PriceChart from './charts/PriceChart';
-import TopHoldings from './TopHoldings';
-import Marketplace from './Marketplace';
-import TradingMarketplace from './TradingMarketplace';
-import CrossAssetTrading from './CrossAssetTrading';
-import ImpactTracker from './ImpactTracker';
-import Portfolio from './Portfolio';
-import ESGTracking from './ESGTracking';
-import Analytics from './Analytics';
+import TopShareholders from './TopShareholders';
+import Projections from './Projections';
+import Revenue from './Revenue';
+import Map from './Map';
 import { generateSampleData } from '../utils/sampleData';
-import { formatCurrency, formatNumber, formatLargeNumber } from '../utils/formatNumbers';
+import { formatNumber } from '../utils/formatNumbers';
 
 const Dashboard = ({ user, onLogout }) => {
   const [activeSection, setActiveSection] = useState('overview');
@@ -37,6 +30,14 @@ const Dashboard = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState(new Date());
   const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [dataCounts, setDataCounts] = useState({
+    territories: 0,
+    iouBackbone: 0,
+    ownerConditions: 0,
+    regulatoryConditions: 0,
+    utilityConditions: 0,
+    utilitygenicHarms: 0
+  });
 
   useEffect(() => {
     // Simulate API call and real-time updates
@@ -59,6 +60,33 @@ const Dashboard = ({ user, onLogout }) => {
     return () => clearInterval(interval);
   }, []);
 
+  // Load backend dataset counts for dashboard analytics
+  useEffect(() => {
+    const loadCounts = async () => {
+      try {
+        const [terr, bb, oc, rc, uc, uh] = await Promise.all([
+          fetch('/static-data/iou_retail_service_territories.geojson').then(r => r.ok ? r.json() : null),
+          fetch('/static-data/iou-backbone').then(r => r.ok ? r.json() : { data: [] }),
+          fetch('/static-data/owner-conditions').then(r => r.ok ? r.json() : { data: [] }),
+          fetch('/static-data/regulatory-conditions').then(r => r.ok ? r.json() : { data: [] }),
+          fetch('/static-data/utility-conditions').then(r => r.ok ? r.json() : { data: [] }),
+          fetch('/static-data/utilitygenic-harms').then(r => r.ok ? r.json() : { data: [] })
+        ]);
+        setDataCounts({
+          territories: terr && terr.features ? terr.features.length : 0,
+          iouBackbone: (bb.data || []).length,
+          ownerConditions: (oc.data || []).length,
+          regulatoryConditions: (rc.data || []).length,
+          utilityConditions: (uc.data || []).length,
+          utilitygenicHarms: (uh.data || []).length
+        });
+      } catch (e) {
+        // ignore
+      }
+    };
+    loadCounts();
+  }, []);
+
   const refreshData = () => {
     setLoading(true);
     setTimeout(() => {
@@ -68,37 +96,18 @@ const Dashboard = ({ user, onLogout }) => {
     }, 500);
   };
 
-  const formatTokenAmount = (amount) => {
-    if (amount >= 1000) {
-      return (amount / 1000).toFixed(1) + 'K';
-    }
-    return amount.toFixed(0);
-  };
+  // removed crypto token formatting
 
   const navigationGroups = [
     {
       title: 'Dashboard',
       items: [
         { id: 'overview', label: 'Dashboard', icon: Home },
-        { id: 'impact', label: 'Impact Tracker', icon: Leaf },
-        { id: 'portfolio', label: 'Portfolio', icon: Briefcase }
+        { id: 'projections', label: 'Projections', icon: BarChart3 },
+        { id: 'revenue', label: 'Revenue', icon: DollarSign },
+        { id: 'map', label: 'Map', icon: MapPin }
       ]
-    },
-    {
-      title: 'Marketplace',
-      items: [
-        { id: 'marketplace', label: 'Project Marketplace', icon: Store },
-        { id: 'trading', label: 'Trading Marketplace', icon: TrendingUp },
-        { id: 'crossasset', label: 'Cross-Asset Trading', icon: ArrowLeftRight }
-      ]
-    },
-    {
-      title: 'ESG & Analytics',
-      items: [
-        { id: 'esg', label: 'ESG Tracking', icon: Shield },
-        { id: 'analytics', label: 'Analytics', icon: BarChart3 }
-      ]
-    },
+    }
   ];
 
   // Unified Header Component
@@ -132,29 +141,11 @@ const Dashboard = ({ user, onLogout }) => {
           color: '#ffffff',
           letterSpacing: '1px'
         }}>
-          <Leaf size={24} style={{ color: '#2d7c2d' }} />
-          <span>Zenith</span>
+          <Zap size={24} style={{ color: '#2d7c2d' }} />
+          <span>ACME</span>
         </div>
         
-        {/* User Tokens */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.5rem',
-          background: 'rgba(45, 124, 45, 0.1)',
-          border: '1px solid rgba(45, 124, 45, 0.3)',
-          borderRadius: '8px',
-          padding: '0.5rem 0.75rem'
-        }}>
-          <Coins size={16} style={{ color: '#2d7c2d' }} />
-          <span className="crypto-number" style={{
-            fontSize: '0.9rem',
-            fontWeight: '600',
-            color: '#ffffff'
-          }}>
-            {formatTokenAmount(data?.portfolio?.summary?.totalCredits || 0)}
-          </span>
-        </div>
+        {/* Removed token display */}
       </div>
 
       {/* Navigation */}
@@ -371,82 +362,40 @@ const Dashboard = ({ user, onLogout }) => {
   }
 
   // Render specific sections
-  if (activeSection === 'marketplace') {
+
+  if (activeSection === 'projections') {
     return (
       <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
         <Sidebar />
         <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
-          <Marketplace user={user} />
+          <Projections data={data} />
         </div>
       </div>
     );
   }
 
-  if (activeSection === 'trading') {
+  if (activeSection === 'revenue') {
     return (
       <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
         <Sidebar />
         <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
-          <TradingMarketplace user={user} />
+          <Revenue data={data} />
         </div>
       </div>
     );
   }
 
-  if (activeSection === 'crossasset') {
+  if (activeSection === 'map') {
     return (
       <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
         <Sidebar />
-        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'auto' }}>
-          <CrossAssetTrading user={user} />
+        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
+          <Map data={data} />
         </div>
       </div>
     );
   }
 
-  if (activeSection === 'impact') {
-    return (
-      <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
-        <Sidebar />
-        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
-          <ImpactTracker user={user} />
-        </div>
-      </div>
-    );
-  }
-
-  if (activeSection === 'portfolio') {
-    return (
-      <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
-        <Sidebar />
-        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
-          <Portfolio user={user} />
-        </div>
-      </div>
-    );
-  }
-
-  if (activeSection === 'esg') {
-    return (
-      <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
-        <Sidebar />
-        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
-          <ESGTracking user={user} />
-        </div>
-      </div>
-    );
-  }
-
-  if (activeSection === 'analytics') {
-    return (
-      <div style={{ background: '#000000', height: '100vh', display: 'flex', overflow: 'hidden' }}>
-        <Sidebar />
-        <div style={{ marginLeft: '280px', width: 'calc(100vw - 280px)', height: '100vh', overflow: 'hidden' }}>
-          <Analytics user={user} />
-        </div>
-      </div>
-    );
-  }
 
 
   // Default overview section (compact dashboard)
@@ -477,6 +426,7 @@ const Dashboard = ({ user, onLogout }) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
+          {/* Retail Service Territories count */}
           <div style={{
             background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
             border: '1px solid rgba(100, 100, 110, 0.3)',
@@ -491,16 +441,17 @@ const Dashboard = ({ user, onLogout }) => {
               color: '#ffffff',
               marginBottom: '0.25rem'
             }}>
-              {formatCurrency(data.marketStats.totalVolume, 0)}
+              {formatNumber(dataCounts.territories, 0)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.8rem', marginBottom: '0.25rem' }}>
-              Market Volume
+              Retail Service Territories
             </div>
             <div style={{ color: '#888888', fontSize: '0.75rem' }}>
-              +{formatNumber(data.marketStats.volumeChange, 1)}%
+              GeoJSON features
             </div>
           </div>
 
+          {/* IOU Backbone count */}
           <div style={{
             background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
             border: '1px solid rgba(100, 100, 110, 0.3)',
@@ -508,23 +459,24 @@ const Dashboard = ({ user, onLogout }) => {
             padding: '1rem',
             textAlign: 'center'
           }}>
-            <Leaf size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
+            <Zap size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
             <div className="crypto-number" style={{ 
               fontSize: '1.4rem', 
               fontWeight: '700', 
               color: '#ffffff',
               marginBottom: '0.25rem'
             }}>
-              {formatLargeNumber(data.marketStats.totalCredits, 1)}
+              {formatNumber(dataCounts.iouBackbone, 0)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.8rem', marginBottom: '0.25rem' }}>
-              CO₂ Tons Offset
+              IOU Backbone Records
             </div>
             <div style={{ color: '#888888', fontSize: '0.75rem' }}>
-              Environmental impact
+              CSV rows
             </div>
           </div>
 
+          {/* Utility Conditions count */}
           <div style={{
             background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
             border: '1px solid rgba(100, 100, 110, 0.3)',
@@ -532,23 +484,24 @@ const Dashboard = ({ user, onLogout }) => {
             padding: '1rem',
             textAlign: 'center'
           }}>
-            <DollarSign size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
+            <Fuel size={24} style={{ color: '#666666', marginBottom: '0.5rem' }} />
             <div className="crypto-number" style={{ 
               fontSize: '1.4rem', 
               fontWeight: '700', 
               color: '#ffffff',
               marginBottom: '0.25rem'
             }}>
-              {formatCurrency(data.marketStats.avgPrice)}
+              {formatNumber(dataCounts.utilityConditions, 0)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.8rem', marginBottom: '0.25rem' }}>
-              Avg. Price/Ton
+              Utility Conditions
             </div>
             <div style={{ color: '#888888', fontSize: '0.75rem' }}>
-              +{formatNumber(data.marketStats.priceChange, 1)}%
+              CSV rows
             </div>
           </div>
 
+          {/* Regulatory Conditions count */}
           <div style={{
             background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
             border: '1px solid rgba(100, 100, 110, 0.3)',
@@ -563,13 +516,13 @@ const Dashboard = ({ user, onLogout }) => {
               color: '#ffffff',
               marginBottom: '0.25rem'
             }}>
-              {formatNumber(data.marketStats.activeTraders, 0)}
+              {formatNumber(dataCounts.regulatoryConditions, 0)}
             </div>
             <div style={{ color: '#b0b0b0', fontSize: '0.8rem', marginBottom: '0.25rem' }}>
-              Active Traders
+              Regulatory Conditions
             </div>
             <div style={{ color: '#888888', fontSize: '0.75rem' }}>
-              +{formatNumber(data.marketStats.tradersChange, 1)}%
+              CSV rows
             </div>
           </div>
 
@@ -603,7 +556,7 @@ const Dashboard = ({ user, onLogout }) => {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
               <Globe size={20} style={{ color: '#666666', marginRight: '0.5rem' }} />
-              <h3 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Market Activity</h3>
+              <h3 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Power Generation</h3>
             </div>
             <div style={{ flex: 1, minHeight: '150px', marginBottom: '1rem' }}>
               <PriceChart data={data.priceHistory} />
@@ -615,21 +568,27 @@ const Dashboard = ({ user, onLogout }) => {
               borderTop: '1px solid rgba(70, 70, 80, 0.3)'
             }}>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>Projects</div>
-                <div style={{ color: '#ffffff', fontWeight: '700', fontFamily: 'Orbitron, monospace', fontSize: '0.9rem' }}>
-                  {formatNumber(data.marketStats.activeTraders, 0)}
+                <div style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>Residential</div>
+                <div className="crypto-number" style={{ color: '#ffffff', fontWeight: '700', fontSize: '0.9rem' }}>
+                  {formatNumber(data.powerProduction?.find(p => p.name === 'Residential')?.value || 35, 2)}%
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>Volume</div>
-                <div style={{ color: '#ffffff', fontWeight: '700', fontFamily: 'Orbitron, monospace', fontSize: '0.9rem' }}>
-                  {formatLargeNumber(data.marketStats.totalCredits, 1)}
+                <div style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>Commercial</div>
+                <div className="crypto-number" style={{ color: '#ffffff', fontWeight: '700', fontSize: '0.9rem' }}>
+                  {formatNumber(data.powerProduction?.find(p => p.name === 'Commercial')?.value || 40, 2)}%
+                </div>
+              </div>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ color: '#b0b0b0', fontSize: '0.8rem' }}>Industrial</div>
+                <div className="crypto-number" style={{ color: '#ffffff', fontWeight: '700', fontSize: '0.9rem' }}>
+                  {formatNumber(data.powerProduction?.find(p => p.name === 'Industrial')?.value || 25, 2)}%
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Top Holdings */}
+          {/* Top Shareholders */}
           <div style={{
             background: 'linear-gradient(145deg, rgba(20, 20, 25, 0.8), rgba(30, 30, 35, 0.6))',
             border: '1px solid rgba(100, 100, 110, 0.3)',
@@ -640,11 +599,11 @@ const Dashboard = ({ user, onLogout }) => {
             minHeight: 0,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem'  }}>
-              <Briefcase size={20} style={{ color: '#666666', marginRight: '0.5rem' }} />
-              <h3 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Top Holdings</h3>
+              <Users size={20} style={{ color: '#666666', marginRight: '0.5rem' }} />
+              <h3 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Top 3 Shareholders</h3>
             </div>
             <div style={{ flex: 1, maxHeight: 420}}>
-              <TopHoldings data={data.portfolio} />
+              <TopShareholders data={data} />
             </div>
             <div style={{ 
               marginTop: '1rem',

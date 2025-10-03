@@ -57,7 +57,7 @@ function App() {
             borderRadius: '50%',
             animation: 'spin 1s linear infinite'
           }} />
-          Loading Zenith Marketplace...
+          Loading Public Grid Dashboard...
         </div>
       </div>
     );

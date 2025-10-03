@@ -13,7 +13,7 @@ export const formatCurrency = (value, decimals = 2) => {
   }).format(value);
 };
 
-export const formatNumber = (value, decimals = 0) => {
+export const formatNumber = (value, decimals = 2) => {
   if (value === null || value === undefined) return '0';
   
   return new Intl.NumberFormat('en-US', {
@@ -24,7 +24,7 @@ export const formatNumber = (value, decimals = 0) => {
   }).format(value);
 };
 
-export const formatPercentage = (value, decimals = 1) => {
+export const formatPercentage = (value, decimals = 2) => {
   if (value === null || value === undefined) return '0.0%';
   
   return new Intl.NumberFormat('en-US', {
@@ -34,7 +34,7 @@ export const formatPercentage = (value, decimals = 1) => {
   }).format(value / 100);
 };
 
-export const formatLargeNumber = (value, decimals = 1) => {
+export const formatLargeNumber = (value, decimals = 2) => {
   if (value === null || value === undefined) return '0';
   
   const absValue = Math.abs(value);

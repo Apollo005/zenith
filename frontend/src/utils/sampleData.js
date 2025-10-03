@@ -1,7 +1,6 @@
-// Sample data generator for Carbon Credit Marketplace Dashboard
+// Sample data generator for Public Grid Utility Dashboard
 
 export const generateSampleData = () => {
-  const now = new Date();
   
   return {
     marketStats: {
@@ -63,6 +62,78 @@ export const generateSampleData = () => {
       { category: 'Environmental', score: 85 },
       { category: 'Social', score: 78 },
       { category: 'Governance', score: 92 }
+    ],
+
+    // Company information
+    company: {
+      ticker: 'ACME',
+      type: 'dual', // gas, electric, or dual
+      annualRevenue: 1250000000 + Math.random() * 200000000,
+      gasRevenue: 45 + Math.random() * 10,
+      electricRevenue: 55 - Math.random() * 10
+    },
+
+    // Revenue breakdown by customer type
+    revenueByType: [
+      {
+        type: 'Residential',
+        revenue: 450000000 + Math.random() * 50000000,
+        revenuePerCustomer: 1200 + Math.random() * 200
+      },
+      {
+        type: 'Commercial', 
+        revenue: 500000000 + Math.random() * 50000000,
+        revenuePerCustomer: 8500 + Math.random() * 1000
+      },
+      {
+        type: 'Industrial',
+        revenue: 300000000 + Math.random() * 50000000,
+        revenuePerCustomer: 45000 + Math.random() * 5000
+      }
+    ],
+
+    // Power supply mix
+    powerSupply: [
+      { name: 'Natural Gas', value: 45 + Math.random() * 5, color: '#ff6b6b' },
+      { name: 'Coal', value: 20 + Math.random() * 5, color: '#8b4513' },
+      { name: 'Nuclear', value: 15 + Math.random() * 3, color: '#4169e1' },
+      { name: 'Solar', value: 12 + Math.random() * 3, color: '#ffd700' },
+      { name: 'Wind', value: 8 + Math.random() * 2, color: '#87ceeb' }
+    ],
+
+    // Power production to customers
+    powerProduction: [
+      { name: 'Residential', value: 35 + Math.random() * 5, color: '#2d7c2d' },
+      { name: 'Commercial', value: 40 + Math.random() * 5, color: '#1e5a1e' },
+      { name: 'Industrial', value: 25 + Math.random() * 5, color: '#3fa83f' }
+    ],
+
+    // Top shareholders
+    shareholders: [
+      {
+        id: 1,
+        name: 'Vanguard Group Inc.',
+        type: 'Institutional Investor',
+        percentage: 8.5 + Math.random() * 2,
+        shares: 12500000 + Math.floor(Math.random() * 1000000),
+        value: 450000000 + Math.random() * 50000000
+      },
+      {
+        id: 2,
+        name: 'BlackRock Inc.',
+        type: 'Institutional Investor', 
+        percentage: 6.2 + Math.random() * 1.5,
+        shares: 9200000 + Math.floor(Math.random() * 500000),
+        value: 320000000 + Math.random() * 30000000
+      },
+      {
+        id: 3,
+        name: 'State Street Corporation',
+        type: 'Institutional Investor',
+        percentage: 4.8 + Math.random() * 1,
+        shares: 7100000 + Math.floor(Math.random() * 300000),
+        value: 250000000 + Math.random() * 20000000
+      }
     ],
 
     portfolio: {

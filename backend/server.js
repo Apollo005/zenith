@@ -17,11 +17,86 @@ const Auth = require('./database/models/Auth');
 
 // Express.js app
 const app = express();
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+// Serve static data files (CSV, JSON, GeoJSON, Parquet) from backend/data
+const path = require('path');
+app.use('/static-data', express.static(path.join(__dirname, 'data')));
+
+// Lightweight CSV reader (no external deps). Assumes comma-separated with header row.
+const readCSV = (filePath) => {
+    try {
+        const raw = fs.readFileSync(filePath, 'utf8');
+        const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length === 0) return [];
+        const headers = lines[0].split(',').map(h => h.trim());
+        const rows = [];
+        for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(',');
+            if (cols.length !== headers.length) continue;
+            const obj = {};
+            for (let j = 0; j < headers.length; j++) {
+                const key = headers[j];
+                const val = cols[j];
+                const num = Number(val);
+                obj[key] = isNaN(num) ? val : num;
+            }
+            rows.push(obj);
+        }
+        return rows;
+    } catch (e) {
+        return [];
+    }
+};
+
+// CSV endpoints (served as JSON arrays)
+app.get('/static-data/iou-backbone', (req, res) => {
+    const data = readCSV(path.join(__dirname, 'data', 'iou_backbone.csv'));
+    res.json({ data });
+});
+
+app.get('/static-data/owner-conditions', (req, res) => {
+    const data = readCSV(path.join(__dirname, 'data', 'owner_conditions.csv'));
+    res.json({ data });
+});
+
+app.get('/static-data/regulatory-conditions', (req, res) => {
+    const data = readCSV(path.join(__dirname, 'data', 'regulatory_conditions.csv'));
+    res.json({ data });
+});
+
+app.get('/static-data/utility-conditions', (req, res) => {
+    const data = readCSV(path.join(__dirname, 'data', 'utility_conditions.csv'));
+    res.json({ data });
+});
+
+app.get('/static-data/utilitygenic-harms', (req, res) => {
+    const data = readCSV(path.join(__dirname, 'data', 'utilitygenic_harms.csv'));
+    res.json({ data });
+});
+
+// Filtered territories endpoint to avoid sending the 43MB file to the client by default
+app.get('/static-data/territories', (req, res) => {
+    try {
+        const field = req.query.field || 'STATE';
+        const value = (req.query.value || '').toString().toLowerCase();
+        const limit = parseInt(req.query.limit || '1000', 10);
+        const filePath = path.join(__dirname, 'data', 'iou_retail_service_territories.geojson');
+        const raw = fs.readFileSync(filePath, 'utf8');
+        const gj = JSON.parse(raw);
+        const feats = (gj.features || []).filter(f => {
+            if (!value) return true;
+            const v = f.properties && f.properties[field];
+            return v && v.toString().toLowerCase().includes(value);
+        }).slice(0, Math.max(1, limit));
+        res.json({ type: 'FeatureCollection', features: feats });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to filter territories', message: e.message });
+    }
+});
 
 // Setup Web3 for blockchain interaction
 const web3 = new Web3(process.env.RPC_URL || 'http://localhost:8545');
@@ -30,7 +105,6 @@ web3.eth.defaultGas = 6721975;
 
 // Load smart contract deployment info
 const fs = require('fs');
-const path = require('path');
 
 let carbonCreditContract, marketplaceContract, esgRegistryContract;
 let contractAddresses = {};
@@ -916,7 +990,7 @@ app.use((req, res) => {
 // ============================================================================
 
 app.listen(port, async () => {
-    console.log(`Zenith Carbon Credit Marketplace API running on port ${port}`);
+    console.log(`Public Grid API running on port ${port}`);
     console.log(`Blockchain: ${web3.eth.currentProvider.host}`);
     console.log(`Features: Automated Trading, ESG Compliance, Real-time Auctions`);
     

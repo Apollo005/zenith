@@ -1,0 +1,92 @@
+,utility_name_eia,utility_id_eia,utility_id_ferc1,utility_id_pudl,state,regulator_name,market_status,in_caiso,in_ercot,in_isone,in_miso,in_nyiso,in_other,in_pjm,in_spp,no_rto_info
+0,Wisconsin Public Service Corp,20860,187,365,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+1,Wisconsin Power & Light Co,20856,219,364,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+2,Wisconsin Electric Power Co,20847,280,363,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+3,Union Electric Co,19436,221,334,MO,Missouri Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+4,Southwestern Public Service Co,17718,230,302,TX,Texas Public Utility Commission,Liberalized market,False,False,False,False,False,False,False,True,False
+5,Southwestern Electric Power Co,17698,206,301,,,,False,False,False,False,False,False,False,True,False
+6,Southern Indiana Gas & Elec Co,17633,242,298,IN,Indiana Utility Regulatory Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+7,South Carolina Electric&Gas Co,17539,168,292,SC,South Carolina Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+8,Sierra Pacific Power Co,17166,300,287,NV,Nevada Public Utilities Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+9,Public Service Electric&Gas Co,15477,260,276,NJ,New Jersey Board of Public Utilities,Liberalized market,False,False,False,False,False,False,True,False,False
+10,Public Service Co of Oklahoma,15474,205,275,OK,Oklahoma Corporation Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+11,PSI Energy Inc,15470,169,92,IN,Indiana Utility Regulatory Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+12,Oklahoma Gas & Electric Co,14063,314,237,OK,Oklahoma Corporation Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+13,Northern Indiana Pub Serv Co,13756,208,222,IN,Indiana Utility Regulatory Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+14,Entergy New Orleans Inc,13478,233,110,LA,Louisiana Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+15,Nevada Power Co,13407,301,204,NV,Nevada Public Utilities Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+16,Mississippi Power Co,12686,297,190,MS,Mississippi Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+17,MidAmerican Energy Co,12341,251,185,IA,Iowa State Utilities Board,Vertical monopoly,False,False,False,True,False,False,True,False,False
+18,Louisville Gas & Electric Co,11249,209,169,KY,Kentucky Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+19,Entergy Louisiana Inc,11241,231,107,LA,Louisiana Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+20,Kentucky Utilities Co,10171,210,163,KY,Kentucky Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+21,Interstate Power and Light Co,9417,220,150,IA,Iowa State Utilities Board,Vertical monopoly,False,False,False,True,False,False,False,False,False
+22,Indiana Michigan Power Co,9324,201,144,IN,Indiana Utility Regulatory Commission,Vertical monopoly,False,False,False,False,False,False,True,False,False
+23,Idaho Power Co,9191,216,140,ID,Idaho Public Utilities Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+24,Georgia Power Co,7140,295,123,GA,Georgia Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+25,Florida Power Corp,6455,161,91,FL,Florida Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+26,Florida Power & Light Co,6452,247,121,FL,Florida Public Service Commission,Vertical monopoly,False,False,False,True,False,False,True,False,False
+27,The DTE Electric Company,5109,184,89,MI,Michigan Public Service Commission,Limited CI choice,False,False,False,True,False,False,False,False,False
+28,Cincinnati Gas & Electric Co,3542,172,96,IN,Indiana Utility Regulatory Commission,Vertical monopoly,False,False,False,False,False,False,True,False,False
+29,CLECO Power LLC,3265,185,69,LA,Louisiana Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+30,Carolina Power & Light Co,3046,160,97,NC,North Carolina Utilities Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+31,Entergy Arkansas Inc,814,226,106,AR,Arkansas Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+32,Appalachian Power Co,733,200,29,WV,West Virginia Public Service Commission,Vertical monopoly,False,False,False,False,False,False,True,False,False
+33,Alabama Power Co,195,294,18,AL,Alabama Public Service Commission,Vertical monopoly,,,,,,,,,True
+34,Black Hills/Colorado Elec.Utility Co. LP,56146,309,43,SD,South Dakota Public Utilities Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+35,Entergy Texas Inc.,55937,234,113,TX,Texas Public Utility Commission,Liberalized market,False,False,False,True,False,False,False,False,False
+36,NSTAR Electric Company,54913,271,230,MA,Massachusetts Department of Public Utilities,Liberalized market,False,False,True,False,False,False,False,False,False
+37,Tucson Electric Power Co,24211,257,330,AZ,Arizona Corporation Commission,Vertical monopoly,True,False,False,False,False,False,False,False,False
+38,Western Resources Inc,22500,225,359,KS,Kansas Corporation Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+39,Wheeling Power Co,22053,202,162,,,,False,False,False,False,False,False,True,False,False
+40,Avista Corporation,20169,182,35,WA,Washington Utilities and Transportation Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+41,Dominion Virginia Power,19876,164,349,VA,Virginia State Corporation Commission,Vertical monopoly,False,False,False,False,False,False,True,False,False
+42,UNS Electric Inc,19728,258,339,AZ,Arizona Corporation Commission,Vertical monopoly,True,False,False,False,False,False,False,False,False
+43,Upper Peninsula Power Company,19578,188,340,MI,Michigan Public Service Commission,Limited CI choice,False,False,False,True,False,False,False,False,False
+44,Hawaiian Electric Co Inc,19547,400,135,HI,Hawaii Public Utilities Commission,Vertical monopoly,,,,,,,,,True
+45,Black Hills Corp,19545,285,42,,,,False,False,False,False,False,True,False,False,False
+46,United Illuminating Co,19497,299,322,CT,Connecticut Department of Public Utility Control,Liberalized market,False,False,True,False,False,False,False,False,False
+47,Tampa Electric Co,18454,157,313,FL,Florida Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+48,Southern California Water Co,17612,,8359,CA,California Public Utilities Commission,Limited CI choice,True,False,False,False,False,False,False,False,False
+49,Southern California Edison Co,17609,155,295,,,,True,False,False,False,False,False,False,False,False
+50,San Diego Gas & Electric Co,16609,218,284,CA,California Public Utilities Commission,Limited CI choice,True,False,False,False,False,False,False,False,False
+51,Rochester Gas & Electric Corp,16183,214,280,NY,New York Public Service Commission,Liberalized market,False,False,False,False,True,False,False,False,False
+52,Puget Sound Energy Inc,15500,162,277,WA,Washington Utilities and Transportation Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+53,Public Service Co of NM,15473,263,274,NM,New Mexico Public Regulation Commission,Vertical monopoly,,,,,,,,,True
+54,Public Service Co of Colorado,15466,227,272,CO,Colorado Public Utilities Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+55,Portland General Electric Co,15248,250,263,OR,Oregon Public Utility Commission,Limited CI choice,True,False,False,False,False,False,False,False,False
+56,PacifiCorp,14354,303,246,,,,False,False,False,False,False,True,False,False,False
+57,Pacific Gas & Electric Co.,14328,183,244,CA,California Public Utilities Commission,Limited CI choice,True,False,False,False,False,False,False,False,False
+58,Otter Tail Power Co,14232,272,243,,,,False,False,False,True,False,False,False,False,False
+59,Orange & Rockland Utils Inc,14154,,11366,NY,New York Public Service Commission,Liberalized market,False,False,False,False,True,False,False,False,False
+60,Northwestern Wisconsin Elec Co,13815,399,229,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+61,Northwestern Public Service Co,13809,,9275,SD,South Dakota Public Utilities Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+62,Northern States Power Co,13781,229,224,MN,Minnesota Public Utilities Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+63,North Central Power Co Inc,13697,427,219,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+64,New York State Electric  & Gas,13511,215,213,NY,New York Public Service Commission,Liberalized market,False,False,False,False,True,False,False,False,False
+65,Nantucket Electric Co,13206,426,202,MA,Massachusetts Department of Public Utilities,Liberalized market,False,False,True,False,False,False,False,False,False
+66,Monongahela Power Co,12796,238,191,PA,Pennsylvania Public Utility Commission,Liberalized market,False,False,False,False,False,False,True,False,False
+67,Entergy Mississippi Inc,12685,382,109,MS,Mississippi Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+68,Minnesota Power Inc,12647,307,23,MN,Minnesota Public Utilities Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+69,MDU Resources Group Inc,12199,319,178,ND,North Dakota Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,True,False
+70,Maui Electric Co Ltd,11843,25,176,HI,Hawaii Public Utilities Commission,Vertical monopoly,,,,,,,,,True
+71,Massachusetts Electric Co,11804,277,175,NY,New York Public Service Commission,Liberalized market,False,False,True,False,False,False,False,False,False
+72,Madison Gas & Electric Co,11479,335,171,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+73,Lockhart Power Co,11118,252,167,SC,South Carolina Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+74,"Evergy Kansas South, Inc",10005,356,160,KS,Kansas Corporation Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+75,Evergy Metro,10000,254,159,MO,Missouri Public Service Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+76,AES Indiana,9273,279,146,IN,Indiana Utility Regulatory Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+77,Hawaii Electric Light Co Inc,8287,105,134,HI,Hawaii Public Utilities Commission,Vertical monopoly,,,,,,,,,True
+78,Green Mountain Power Corp,7601,313,128,VT,Vermont Public Service Board,Vertical monopoly,False,False,True,False,False,False,False,False,False
+79,Empire District Electric Co,5860,249,318,MO,Missouri Public Service Commission,Vertical monopoly,False,False,False,False,False,False,False,True,False
+80,El Paso Electric Co,5701,186,103,TX,Texas Public Utility Commission,Liberalized market,False,False,False,False,False,True,False,False,False
+81,Duke Energy Corp,5416,170,90,SC,South Carolina Public Service Commission,Vertical monopoly,False,False,False,False,False,True,False,False,False
+82,Dahlberg Light & Power Co,4715,,1429,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+83,Consumers Energy Co - (MI),4254,163,81,MI,Michigan Public Service Commission,Limited CI choice,False,False,False,True,False,False,False,False,False
+84,Consolidated Water Power Co,4247,312,80,WI,Wisconsin Public Service Commission,Vertical monopoly,False,False,False,True,False,False,False,False,False
+85,Consolidated Edison Co-NY Inc,4226,159,79,NY,New York Public Service Commission,Liberalized market,False,False,False,False,True,False,False,False,False
+86,Central Hudson Gas & Elec Corp,3249,396,55,NY,New York Public Service Commission,Liberalized market,False,False,False,False,True,False,False,False,False
+87,Arizona Public Service Co,803,286,31,AZ,Arizona Corporation Commission,Vertical monopoly,,,,,,,,,True
+88,Amana Society Service Co,471,,6248,IA,Iowa State Utilities Board,Vertical monopoly,False,False,False,True,False,False,False,False,False
+89,Alaska Power Co,219,,432,AK,Alaska Regulatory Commission,Vertical monopoly,,,,,,,,,True
+90,Alaska Electric Light & Power Co.,213,394,19,AK,Alaska Regulatory Commission,Vertical monopoly,,,,,,,,,True
